@@ -22,7 +22,7 @@ code dependency management, to ensure your code runs using the correct component
 | Number | Name              | User                             | Email                               |
 |--------|-------------------|----------------------------------|-------------------------------------|
 | 106468  | Martim Aires de Sousa | <https://github.com/martimasousa>   | <mailto:martim.aires.de.sousa@tecnico.ulisboa.pt>   |
-| 22222  | Bob Systems       | <https://github.com/BobUser>     | <mailto:bob@tecnico.ulisboa.pt>     |
+| 106324  | Cristiano Pantea       | <https://github.com/BobUser>     | <mailto:bob@tecnico.ulisboa.pt>     |
 | 33333  | Charlie Rules     | <https://github.com/CharlieUser> | <mailto:charlie@tecnico.ulisboa.pt> |
 
 ## Getting Started
