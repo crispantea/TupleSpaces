@@ -1,5 +1,9 @@
 package pt.ulisboa.tecnico.tuplespaces.client;
 
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass.PutRequest;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass.ReadRequest;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass.TakeRequest;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass.getTupleSpacesStateRequest;
 import pt.ulisboa.tecnico.tuplespaces.client.grpc.ClientService;
 
 import java.util.Scanner;
@@ -54,6 +58,7 @@ public class CommandProcessor {
 
                 case EXIT:
                     exit = true;
+                    clientService.shutdown();
                     break;
 
                 default:
@@ -75,8 +80,10 @@ public class CommandProcessor {
         // get the tuple
         String tuple = split[1];
 
-        // put the tuple
-        System.out.println("TODO: implement put command");
+        PutRequest request = PutRequest.newBuilder().setNewTuple(tuple).build();
+        clientService.getBlockingStub().put(request);
+
+        System.out.println("[DEBUG]: PUT command sent.");
 
     }
 
@@ -90,8 +97,11 @@ public class CommandProcessor {
         // get the tuple
         String tuple = split[1];
 
-        // read the tuple
-        System.out.println("TODO: implement read command");
+        ReadRequest request = ReadRequest.newBuilder().setSearchPattern(tuple).build();
+        String response = clientService.getBlockingStub().read(request).getResult();
+
+        System.out.println("[DEBUG]: READ command sent.");
+        System.out.println("[READ RESPONSE]: Received: " + response);
     }
 
 
@@ -105,15 +115,23 @@ public class CommandProcessor {
         // get the tuple
         String tuple = split[1];
 
-        // take the tuple
-        System.out.println("TODO: implement take command");
+        TakeRequest request = TakeRequest.newBuilder().setSearchPattern(tuple).build();
+        String response = clientService.getBlockingStub().take(request).getResult();
+
+        System.out.println("[DEBUG]: TAKE command sent.");
+        System.out.println("[TAKE RESPONSE]: Received: " + response);
     }
 
     private void getTupleSpacesState(){
 
-        // get the tuple spaces state
-        System.out.println("TODO: implement getTupleSpacesState command");
+        getTupleSpacesStateRequest request = getTupleSpacesStateRequest.getDefaultInstance();
+        String response[] = clientService.getBlockingStub().getTupleSpacesState(request).getTupleList().toArray(new String[0]);
 
+        System.out.println("[DEBUG]: TAKE command sent.");
+        System.out.println("[TAKE RESPONSE]: Received:");
+        for (String tuple : response) {
+            System.out.println("TUPLE: " + tuple);
+        }
     }
 
     private void sleep(String[] split) {

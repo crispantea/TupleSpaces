@@ -78,10 +78,8 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
         TupleSpacesOuterClass.getTupleSpacesStateResponse.Builder response_builder = TupleSpacesOuterClass.getTupleSpacesStateResponse.newBuilder();
         
         // Populate response builder
-        int i = 0;
         for (String tuple : res) {
-            response_builder.setTuple(i, tuple);
-            i++;
+            response_builder.addTuple(tuple);  // Use addTuple instead of setTuple
         }
 
         // Create response to send
