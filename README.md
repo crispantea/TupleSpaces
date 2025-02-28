@@ -46,11 +46,35 @@ mvn -version
 
 ### Installation
 
-To compile and install all modules:
+1. We recommend using a virtual environment to install the Python dependencies and run the Python client:
+   1. Create a virtual environment:
+       ```
+       python3 -m venv .venv
+       ```
+   2. Activate the virtual environment:
+       ```
+       source .venv/bin/activate
+       ```
+   3. Install the necessary packages:
+       ```
+       python3 -m pip install grpcio grpcio-tools
+       ```
+   **Note:** If you want to deactivate the virtual environment:
+    ```
+    deactivate
+    ```
 
-```s
-mvn clean install
-```
+2. To compile and install all modules:
+    ```s
+    mvn clean install
+    ```
+
+3. To generate the `Contract` objects for Python:
+    ```
+    cd Contract && mvn exec:exec && cd ..
+    ```
+
+
 
 ## Built With
 
