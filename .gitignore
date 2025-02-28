@@ -27,4 +27,4 @@ replay_pid*
 /Contract/target/*
 /SingleServer/target/*
 /Client-Java/target/*
-.venv/*
+.venv
