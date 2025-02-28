@@ -23,7 +23,7 @@ code dependency management, to ensure your code runs using the correct component
 |--------|-------------------|----------------------------------|-------------------------------------|
 | 106468  | Martim Aires de Sousa | <https://github.com/martimasousa>   | <mailto:martim.aires.de.sousa@tecnico.ulisboa.pt>   |
 | 106324  | Cristiano Pantea      | <https://github.com/crispantea>     | <mailto:cristianopantea@tecnico.ulisboa.pt>         |
-| 106064  | Miguel Casimiro Barbosa     | <https://github.com/MiguelCBarbosa> | <mailto:miguel.c.barbosa@tecnico.ulisboa.pt> |
+| 106064  | Miguel Casimiro Barbosa     | <https://github.com/MiguelCBar> | <mailto:miguel.c.barbosa@tecnico.ulisboa.pt> |
 
 ## Getting Started
 
