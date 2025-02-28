@@ -127,8 +127,8 @@ public class CommandProcessor {
         getTupleSpacesStateRequest request = getTupleSpacesStateRequest.getDefaultInstance();
         String response[] = clientService.getBlockingStub().getTupleSpacesState(request).getTupleList().toArray(new String[0]);
 
-        System.out.println("[DEBUG]: TAKE command sent.");
-        System.out.println("[TAKE RESPONSE]: Received:");
+        System.out.println("[DEBUG]: getTupleSpacesState command sent.");
+        System.out.println("[getTupleSpacesState RESPONSE]: Received:");
         for (String tuple : response) {
             System.out.println("TUPLE: " + tuple);
         }

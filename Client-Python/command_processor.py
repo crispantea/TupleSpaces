@@ -1,5 +1,7 @@
 from typing import List
 
+import TupleSpaces_pb2_grpc, TupleSpaces_pb2
+
 class CommandProcessor:
     SPACE = " "
     BGN_TUPLE = "<"
@@ -44,7 +46,10 @@ class CommandProcessor:
 
         # get the tuple
         tuple_data = split[1]
-        print("TODO: implement put command")
+        self.client_service.get_stub().put(TupleSpaces_pb2.PutRequest(newTuple=tuple_data))
+
+
+        print("[DEBUG]: PUT command sent.")
 
     def read(self, split: List[str]):
         # check if the input is valid
@@ -54,7 +59,10 @@ class CommandProcessor:
 
         # get the tuple
         tuple_data = split[1]
-        print("TODO: implement read command")
+        response = self.client_service.get_stub().read(TupleSpaces_pb2.ReadRequest(searchPattern=tuple_data)).result
+
+        print("[DEBUG]: READ command sent.")
+        print("[READ RESPONSE]: Received: " + response)
 
     def take(self, split: List[str]):
         # check if the input is valid
@@ -64,10 +72,20 @@ class CommandProcessor:
 
         # get the tuple
         tuple_data = split[1]
-        print("TODO: implement take command")
+        response = self.client_service.get_stub().take(TupleSpaces_pb2.TakeRequest(searchPattern=tuple_data)).result
+
+        print("[DEBUG]: TAKE command sent.")
+        print(response)
 
     def get_tuple_spaces_state(self):
-        print("TODO: implement getTupleSpacesState command")
+
+        response = self.client_service.get_stub().getTupleSpacesState(TupleSpaces_pb2.getTupleSpacesStateRequest()).tuple
+        print("[DEBUG]: getTupleSpacesState command sent.")
+        print("[getTupleSpacesState RESPONSE]: Received:")
+
+        for tuple in response:
+            print("TUPLE: " + tuple)
+
 
     def print_usage(self):
         print("Usage:\n"
