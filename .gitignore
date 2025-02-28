@@ -25,3 +25,6 @@ replay_pid*
 
 # Maven Created Files
 /Contract/target/*
+/SingleServer/target/*
+/Client-Java/target/*
+.venv/*
