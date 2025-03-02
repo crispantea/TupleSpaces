@@ -1,0 +1,93 @@
+import io.grpc.stub.StreamObserver;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesGrpc;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass;
+
+public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
+
+    private final FrontEndProcessor frontEndProcessor;
+
+    public FrontEndServiceImpl(FrontEndProcessor frontEndProcessor) {
+        this.frontEndProcessor = frontEndProcessor;
+    }
+
+    @Override
+    public void put(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
+
+        System.out.println("[PUT request]: " + request.getNewTuple());
+
+        frontEndProcessor.putMediator();
+        
+        // Create response to send
+        TupleSpacesOuterClass.PutResponse response = TupleSpacesOuterClass.PutResponse.newBuilder().build();
+
+        // Use responseObserver to send a single response back
+		responseObserver.onNext(response);
+
+		// When you are done, you must call onCompleted
+		responseObserver.onCompleted();
+    }
+
+    @Override
+    public void read(TupleSpacesOuterClass.ReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
+        
+        System.out.println("[READ request]: " + request.getSearchPattern());
+        
+        // Put the requested tuple
+        String res = state.read(request.getSearchPattern());
+        
+        // Create response to send
+        TupleSpacesOuterClass.ReadResponse response = TupleSpacesOuterClass.ReadResponse.newBuilder().setResult(res).build();
+
+        // Use responseObserver to send a single response back
+		responseObserver.onNext(response);
+
+		// When you are done, you must call onCompleted
+		responseObserver.onCompleted();
+    }
+
+
+    @Override
+    public void take(TupleSpacesOuterClass.TakeRequest request, StreamObserver<TupleSpacesOuterClass.TakeResponse> responseObserver) {
+        System.out.println("[TAKE request]: " + request.getSearchPattern());
+        
+        // Put the requested tuple
+        String res = state.take(request.getSearchPattern());
+        
+        // Create response to send
+        TupleSpacesOuterClass.TakeResponse response = TupleSpacesOuterClass.TakeResponse.newBuilder().setResult(res).build();
+
+        // Use responseObserver to send a single response back
+		responseObserver.onNext(response);
+
+		// When you are done, you must call onCompleted
+		responseObserver.onCompleted();
+    }
+
+
+    @Override
+    public void getTupleSpacesState(TupleSpacesOuterClass.getTupleSpacesStateRequest request, StreamObserver<TupleSpacesOuterClass.getTupleSpacesStateResponse> responseObserver) {
+        System.out.println("[getTupleSpacesState request]");
+        
+        // Put the requested tuple
+        List<String> res = state.getTupleSpacesState();
+        
+        // Create response builder
+        TupleSpacesOuterClass.getTupleSpacesStateResponse.Builder response_builder = TupleSpacesOuterClass.getTupleSpacesStateResponse.newBuilder();
+        
+        // Populate response builder
+        for (String tuple : res) {
+            response_builder.addTuple(tuple);  // Use addTuple instead of setTuple
+        }
+
+        // Create response to send
+        TupleSpacesOuterClass.getTupleSpacesStateResponse response = response_builder.build();
+
+        // Use responseObserver to send a single response back
+		responseObserver.onNext(response);
+
+		// When you are done, you must call onCompleted
+		responseObserver.onCompleted();
+    }
+
+
+}

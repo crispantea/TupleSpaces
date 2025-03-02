@@ -17,8 +17,6 @@ code dependency management, to ensure your code runs using the correct component
 
 ### Team Members
 
-*(fill the table below with the team members, and then delete this line)*
-
 | Number | Name              | User                             | Email                               |
 |--------|-------------------|----------------------------------|-------------------------------------|
 | 106468  | Martim Aires de Sousa | <https://github.com/martimasousa>   | <mailto:martim.aires.de.sousa@tecnico.ulisboa.pt>   |
