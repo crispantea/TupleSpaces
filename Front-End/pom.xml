@@ -20,8 +20,9 @@
 		<version.maven-compiler-plugin>3.8.1</version.maven-compiler-plugin>
 		<version.exec-maven-plugin>3.0.0</version.exec-maven-plugin>
 
-		<mainclass>pt.ulisboa.tecnico.tuplespaces.front</mainclass>
-		<server.port>3001</server.port>
+		<mainclass>pt.ulisboa.tecnico.tuplespaces.frontend.FrontEndMain</mainclass>
+		<frontend.port>2001</frontend.port>
+		<server.hostport>localhost:3001</server.hostport>
 
 	</properties>
 
@@ -62,7 +63,8 @@
 				<configuration>
 					<mainClass>${mainclass}</mainClass>
 					<arguments>
-						<argument>${server.port}</argument>
+						<argument>${frontend.port}</argument>
+						<argument>${server.hostport}</argument>
 					</arguments>
 				</configuration>
 			</plugin>

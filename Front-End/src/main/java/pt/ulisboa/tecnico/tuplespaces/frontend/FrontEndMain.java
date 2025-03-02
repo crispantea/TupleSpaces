@@ -1,15 +1,11 @@
 package pt.ulisboa.tecnico.tuplespaces.frontend;
 
+import pt.ulisboa.tecnico.tuplespaces.frontend.grpc.FrontEndService;
 import io.grpc.BindableService;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
 
-import pt.ulisboa.tecnico.tuplespaces.client.grpc.ClientService;
-
 public class FrontEndMain {
-
-    private static int port;
-    private static String hostPort;
 
     public static void main(String args[]) {
 
@@ -19,18 +15,20 @@ public class FrontEndMain {
         }
 
         // Check arguments.
-        if (args.length != 1) {
+        if (args.length != 2) {
             System.err.println("Wrong argument(s)!");
             System.err.printf("Usage: mvn exec:java -Dexec.args=<remote_port> <host:port>");
             return;
         }
 
-        FrontEndProcessor processor = new FrontEndProcessor (new ClientService(hostPort));
 
-        final BindableService impl = new FrontEndServiceImpl(processor);
+        final int remote_port = Integer.parseInt(args[0]); // Port of the FrontEnd
+        final String host_port = args[1];                  // Port of the Server
+
+        final BindableService impl = new FrontEndServiceImpl(new FrontEndService(host_port));
 
         // Create a new front-end server to listen on port.
-        Server frontEndServer = ServerBuilder.forPort(port).addService(impl).build();
+        Server frontEndServer = ServerBuilder.forPort(remote_port).addService(impl).build();
 
         try {
             frontEndServer.start();

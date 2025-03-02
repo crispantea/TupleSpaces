@@ -1,13 +1,16 @@
+package pt.ulisboa.tecnico.tuplespaces.frontend;
+
+import pt.ulisboa.tecnico.tuplespaces.frontend.grpc.FrontEndService;
 import io.grpc.stub.StreamObserver;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesGrpc;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass;
 
 public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
-    private final FrontEndProcessor frontEndProcessor;
+    private final FrontEndService frontEndService;
 
-    public FrontEndServiceImpl(FrontEndProcessor frontEndProcessor) {
-        this.frontEndProcessor = frontEndProcessor;
+    public FrontEndServiceImpl(FrontEndService frontEndService) {
+        this.frontEndService = frontEndService;
     }
 
     @Override
@@ -15,7 +18,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
         System.out.println("[PUT request]: " + request.getNewTuple());
 
-        frontEndProcessor.putMediator();
+        frontEndService.getBlockingStub().put(request);
         
         // Create response to send
         TupleSpacesOuterClass.PutResponse response = TupleSpacesOuterClass.PutResponse.newBuilder().build();
@@ -32,11 +35,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
         
         System.out.println("[READ request]: " + request.getSearchPattern());
         
-        // Put the requested tuple
-        String res = state.read(request.getSearchPattern());
-        
-        // Create response to send
-        TupleSpacesOuterClass.ReadResponse response = TupleSpacesOuterClass.ReadResponse.newBuilder().setResult(res).build();
+        TupleSpacesOuterClass.ReadResponse response = frontEndService.getBlockingStub().read(request);
 
         // Use responseObserver to send a single response back
 		responseObserver.onNext(response);
@@ -50,11 +49,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void take(TupleSpacesOuterClass.TakeRequest request, StreamObserver<TupleSpacesOuterClass.TakeResponse> responseObserver) {
         System.out.println("[TAKE request]: " + request.getSearchPattern());
         
-        // Put the requested tuple
-        String res = state.take(request.getSearchPattern());
-        
-        // Create response to send
-        TupleSpacesOuterClass.TakeResponse response = TupleSpacesOuterClass.TakeResponse.newBuilder().setResult(res).build();
+        TupleSpacesOuterClass.TakeResponse response = frontEndService.getBlockingStub().take(request);
 
         // Use responseObserver to send a single response back
 		responseObserver.onNext(response);
@@ -68,19 +63,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void getTupleSpacesState(TupleSpacesOuterClass.getTupleSpacesStateRequest request, StreamObserver<TupleSpacesOuterClass.getTupleSpacesStateResponse> responseObserver) {
         System.out.println("[getTupleSpacesState request]");
         
-        // Put the requested tuple
-        List<String> res = state.getTupleSpacesState();
-        
-        // Create response builder
-        TupleSpacesOuterClass.getTupleSpacesStateResponse.Builder response_builder = TupleSpacesOuterClass.getTupleSpacesStateResponse.newBuilder();
-        
-        // Populate response builder
-        for (String tuple : res) {
-            response_builder.addTuple(tuple);  // Use addTuple instead of setTuple
-        }
-
-        // Create response to send
-        TupleSpacesOuterClass.getTupleSpacesStateResponse response = response_builder.build();
+        TupleSpacesOuterClass.getTupleSpacesStateResponse response = frontEndService.getBlockingStub().getTupleSpacesState(request);
 
         // Use responseObserver to send a single response back
 		responseObserver.onNext(response);

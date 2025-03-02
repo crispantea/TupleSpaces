@@ -27,7 +27,7 @@ if [ $# -eq 2 ]; then
     ARG2=$2
 else
     # If no arguments are passed, use default values
-    ARG1="localhost:3001"
+    ARG1="localhost:2001"
     ARG2="1"
 fi
 
