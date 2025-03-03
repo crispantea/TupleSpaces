@@ -16,7 +16,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     }
 
     private void debug(String message) {
-        if (debug_mode) {
+        if (this.debug_mode) {
             System.err.println("[DEBUG] " + message);
         }
     }

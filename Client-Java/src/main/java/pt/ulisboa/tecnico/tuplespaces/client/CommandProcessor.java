@@ -30,7 +30,7 @@ public class CommandProcessor {
     }
 
     private void debug(String message) {
-        if (debug_mode) {
+        if (this.debug_mode) {
             System.err.println("[DEBUG] " + message);
         }
     }
@@ -148,6 +148,8 @@ public class CommandProcessor {
         //for (String tuple : response) {
         //    System.out.println("TUPLE: " + tuple);
         //}
+        debug("getTupleSpacesState command sent.");
+        debug("(getTupleSpacesState RESPONSE) Received: " + response);
         System.out.println("OK");
         System.out.println(Arrays.toString(response));
         System.out.println();
