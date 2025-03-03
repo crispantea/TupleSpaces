@@ -25,12 +25,18 @@ SCRIPT="client_main.py"
 if [ $# -eq 2 ]; then
     ARG1=$1
     ARG2=$2
+    ARG3=""
+elif [ $# -eq 3 ]; then
+    ARG1=$1
+    ARG2=$2
+    ARG3=$3
 else
     # If no arguments are passed, use default values
     ARG1="localhost:2001"
     ARG2="1"
+    ARG3="-debug"
 fi
 
 # Execute the Python script with the defined arguments
-python3 $SCRIPT $ARG1 $ARG2
+python3 $SCRIPT $ARG1 $ARG2 $ARG3
 

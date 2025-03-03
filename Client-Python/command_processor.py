@@ -12,8 +12,13 @@ class CommandProcessor:
     EXIT = "exit"
     GET_TUPLE_SPACES_STATE = "getTupleSpacesState"
 
-    def __init__(self, client_service):
+    def __init__(self, client_service, debug_mode):
         self.client_service = client_service
+        self.debug_mode = debug_mode
+
+    def debug(self, message):
+        if self.debug_mode:
+            print("[DEBUG] " + message)
 
     def parse_input(self):
         exit_flag = False
@@ -48,8 +53,10 @@ class CommandProcessor:
         tuple_data = split[1]
         self.client_service.get_stub().put(TupleSpaces_pb2.PutRequest(newTuple=tuple_data))
 
-
-        print("[DEBUG]: PUT command sent.")
+        # messages
+        self.debug("PUT command sent.")
+        print("OK")
+        print()
 
     def read(self, split: List[str]):
         # check if the input is valid
@@ -61,8 +68,12 @@ class CommandProcessor:
         tuple_data = split[1]
         response = self.client_service.get_stub().read(TupleSpaces_pb2.ReadRequest(searchPattern=tuple_data)).result
 
-        print("[DEBUG]: READ command sent.")
-        print("[READ RESPONSE]: Received: " + response)
+        # messages
+        self.debug("READ command sent.")
+        self.debug("(READ RESPONSE) Received: " + str(response))
+        print("OK")
+        print(response)
+        print()
 
     def take(self, split: List[str]):
         # check if the input is valid
@@ -74,17 +85,23 @@ class CommandProcessor:
         tuple_data = split[1]
         response = self.client_service.get_stub().take(TupleSpaces_pb2.TakeRequest(searchPattern=tuple_data)).result
 
-        print("[DEBUG]: TAKE command sent.")
+        # messages
+        self.debug("TAKE command sent.")
+        self.debug("(TAKE RESPONSE) Received: " + str(response))
+        print("OK")
         print(response)
+        print()
 
     def get_tuple_spaces_state(self):
 
         response = self.client_service.get_stub().getTupleSpacesState(TupleSpaces_pb2.getTupleSpacesStateRequest()).tuple
-        print("[DEBUG]: getTupleSpacesState command sent.")
-        print("[getTupleSpacesState RESPONSE]: Received:")
-
-        for tuple in response:
-            print("TUPLE: " + tuple)
+        
+        # messages
+        self.debug("getTupleSpacesState command sent.")
+        self.debug("(getTupleSpacesState RESPONSE) Received: " + str(response))
+        print("OK")
+        print(response)
+        print()
 
 
     def print_usage(self):
