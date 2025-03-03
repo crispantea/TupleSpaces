@@ -65,6 +65,7 @@
 					<arguments>
 						<argument>${frontend.port}</argument>
 						<argument>${server.hostport}</argument>
+						<!-- <argument>-debug</argument> -->
 					</arguments>
 				</configuration>
 			</plugin>

@@ -8,15 +8,23 @@ import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass
 public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
     private final FrontEndService frontEndService;
+    private final boolean debug_mode;
 
-    public FrontEndServiceImpl(FrontEndService frontEndService) {
+    public FrontEndServiceImpl(FrontEndService frontEndService, boolean debug_mode) {
         this.frontEndService = frontEndService;
+        this.debug_mode = debug_mode;
+    }
+
+    private void debug(String message) {
+        if (debug_mode) {
+            System.err.println("[DEBUG] " + message);
+        }
     }
 
     @Override
     public void put(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
 
-        System.out.println("[PUT request]: " + request.getNewTuple());
+        debug("(PUT request) " + request.getNewTuple());
 
         frontEndService.getBlockingStub().put(request);
         
@@ -33,7 +41,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     @Override
     public void read(TupleSpacesOuterClass.ReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
         
-        System.out.println("[READ request]: " + request.getSearchPattern());
+        debug("(READ request) " + request.getSearchPattern());
         
         TupleSpacesOuterClass.ReadResponse response = frontEndService.getBlockingStub().read(request);
 
@@ -47,7 +55,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
     @Override
     public void take(TupleSpacesOuterClass.TakeRequest request, StreamObserver<TupleSpacesOuterClass.TakeResponse> responseObserver) {
-        System.out.println("[TAKE request]: " + request.getSearchPattern());
+        debug("(TAKE request) " + request.getSearchPattern());
         
         TupleSpacesOuterClass.TakeResponse response = frontEndService.getBlockingStub().take(request);
 
@@ -61,7 +69,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
     @Override
     public void getTupleSpacesState(TupleSpacesOuterClass.getTupleSpacesStateRequest request, StreamObserver<TupleSpacesOuterClass.getTupleSpacesStateResponse> responseObserver) {
-        System.out.println("[getTupleSpacesState request]");
+        debug("(getTupleSpacesState request)");
         
         TupleSpacesOuterClass.getTupleSpacesStateResponse response = frontEndService.getBlockingStub().getTupleSpacesState(request);
 

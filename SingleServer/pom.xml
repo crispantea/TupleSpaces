@@ -63,6 +63,7 @@
 					<mainClass>${mainclass}</mainClass>
 					<arguments>
 						<argument>${server.port}</argument>
+						<argument>-debug</argument>
 					</arguments>
 				</configuration>
 			</plugin>

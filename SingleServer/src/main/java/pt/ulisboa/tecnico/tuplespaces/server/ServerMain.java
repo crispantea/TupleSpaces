@@ -13,23 +13,35 @@ public class ServerMain {
     private static int port;
 
     public static void main(String[] args) {
-        // TODO
-
         // Print received arguments.
         System.out.printf("Received %d arguments%n", args.length);
         for (int i = 0; i < args.length; i++) {
             System.out.printf("arg[%d] = %s%n", i, args[i]);
         }
 
-        // Check arguments.
-        if (args.length != 1) {
-            System.err.println("Wrong argument(s)!");
-            System.err.printf("Usage: java %s port%n", Server.class.getName());
+        // check arguments
+        if (args.length != 1 && args.length != 2) {
+            System.err.println("Argument(s) missing!");
+            System.err.printf("Usage: mvn exec:java -Dexec.args=<port> [-debug]%n");
             return;
         }
 
-        port = Integer.valueOf(args[0]);
-        final BindableService impl = new ServerServiceImpl();
+        // get the host and the port of the server or front-end
+        final int port = Integer.valueOf(args[0]);
+        
+        boolean debug_mode = false;
+        if (args.length == 2) {
+            if (args[1].equals("-debug")) {
+                debug_mode = true;
+                System.err.println("Running in debug mode...");
+            } else {
+                System.err.println("Wrong argument(s)!");
+                System.err.println("Usage: mvn exec:java -Dexec.args=<port> [-debug]%n");
+                return;
+            }
+        }
+
+        final BindableService impl = new ServerServiceImpl(debug_mode);
 
         // Create a new server to listen on port.
         Server server = ServerBuilder.forPort(port).addService(impl).build();

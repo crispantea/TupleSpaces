@@ -10,12 +10,24 @@ import io.grpc.stub.StreamObserver;
 
 public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
+    private final boolean debug_mode;
+
+    public ServerServiceImpl (boolean debug_mode) {
+        this.debug_mode = debug_mode;
+    }
+
+    private void debug(String message) {
+        if (this.debug_mode) {
+            System.err.println("[DEBUG] " + message);
+        }
+    }
+
     /* Server State initialization */
     private ServerState state = new ServerState();
 
     @Override
     public void put(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
-        System.out.println("[PUT request]: " + request.getNewTuple());
+        debug("(PUT request) " + request.getNewTuple());
         
         // Put the requested tuple
         state.put(request.getNewTuple());
@@ -33,7 +45,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
     @Override
     public void read(TupleSpacesOuterClass.ReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
-        System.out.println("[READ request]: " + request.getSearchPattern());
+        debug("(READ request) " + request.getSearchPattern());
         
         // Put the requested tuple
         String res = state.read(request.getSearchPattern());
@@ -51,7 +63,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
     @Override
     public void take(TupleSpacesOuterClass.TakeRequest request, StreamObserver<TupleSpacesOuterClass.TakeResponse> responseObserver) {
-        System.out.println("[TAKE request]: " + request.getSearchPattern());
+        debug("(TAKE request) " + request.getSearchPattern());
         
         // Put the requested tuple
         String res = state.take(request.getSearchPattern());
@@ -69,7 +81,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
     @Override
     public void getTupleSpacesState(TupleSpacesOuterClass.getTupleSpacesStateRequest request, StreamObserver<TupleSpacesOuterClass.getTupleSpacesStateResponse> responseObserver) {
-        System.out.println("[getTupleSpacesState request]");
+        debug("(getTupleSpacesState request)");
         
         // Put the requested tuple
         List<String> res = state.getTupleSpacesState();
