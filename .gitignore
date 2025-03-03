@@ -29,3 +29,6 @@ replay_pid*
 /Client-Java/target/*
 /Front-End/target/*
 .venv
+
+# Tests (output)
+/tests/test-outputs
