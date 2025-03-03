@@ -22,9 +22,17 @@ public class CommandProcessor {
     private static final String GET_TUPLE_SPACES_STATE = "getTupleSpacesState";
 
     private final ClientService clientService;
+    private final boolean debug_mode;
 
-    public CommandProcessor(ClientService clientService) {
+    public CommandProcessor(ClientService clientService, boolean debug_mode) {
         this.clientService = clientService;
+        this.debug_mode = debug_mode;
+    }
+
+    private void debug(String message) {
+        if (debug_mode) {
+            System.err.println("[DEBUG] " + message);
+        }
     }
 
     void parseInput() {
@@ -84,7 +92,7 @@ public class CommandProcessor {
         PutRequest request = PutRequest.newBuilder().setNewTuple(tuple).build();
         clientService.getBlockingStub().put(request);
 
-        //System.out.println("[DEBUG]: PUT command sent.");
+        debug("PUT command sent.");
         System.out.println("OK");
         System.out.println();
     }
@@ -102,8 +110,8 @@ public class CommandProcessor {
         ReadRequest request = ReadRequest.newBuilder().setSearchPattern(tuple).build();
         String response = clientService.getBlockingStub().read(request).getResult();
 
-        //System.out.println("[DEBUG]: READ command sent.");
-        //System.out.println("[READ RESPONSE]: Received: " + response);
+        debug("READ command sent.");
+        debug("(READ RESPONSE) Received: " + response);
         System.out.println("OK");
         System.out.println(response);
         System.out.println();
@@ -123,8 +131,8 @@ public class CommandProcessor {
         TakeRequest request = TakeRequest.newBuilder().setSearchPattern(tuple).build();
         String response = clientService.getBlockingStub().take(request).getResult();
 
-        //System.out.println("[DEBUG]: TAKE command sent.");
-        //System.out.println("[TAKE RESPONSE]: Received: " + response);
+        debug("TAKE command sent.");
+        debug("(TAKE RESPONSE) Received: " + response);
         System.out.println("OK");
         System.out.println(response);
         System.out.println();

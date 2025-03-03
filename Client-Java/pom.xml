@@ -71,6 +71,7 @@
 					<arguments>
 						<argument>${server.hostport}</argument>
 						<argument>${client.id}</argument>
+						<!-- <argument>-debug</argument> -->
 					</arguments>
 				</configuration>
 			</plugin>
