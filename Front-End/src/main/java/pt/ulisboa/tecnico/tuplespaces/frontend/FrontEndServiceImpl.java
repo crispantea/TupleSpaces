@@ -1,9 +1,10 @@
 package pt.ulisboa.tecnico.tuplespaces.frontend;
 
-import pt.ulisboa.tecnico.tuplespaces.frontend.grpc.FrontEndService;
+import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesGrpc;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass;
+import pt.ulisboa.tecnico.tuplespaces.frontend.grpc.FrontEndService;
 
 public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
@@ -26,16 +27,21 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
         debug("(PUT request) " + request.getNewTuple());
 
-        frontEndService.getBlockingStub().put(request);
+        try {
+            frontEndService.getBlockingStub().put(request);
         
-        // Create response to send
-        TupleSpacesOuterClass.PutResponse response = TupleSpacesOuterClass.PutResponse.newBuilder().build();
+            // Create response to send
+            TupleSpacesOuterClass.PutResponse response = TupleSpacesOuterClass.PutResponse.newBuilder().build();
 
-        // Use responseObserver to send a single response back
-		responseObserver.onNext(response);
+            // Use responseObserver to send a single response back
+            responseObserver.onNext(response);
 
-		// When you are done, you must call onCompleted
-		responseObserver.onCompleted();
+            // When you are done, you must call onCompleted
+            responseObserver.onCompleted();
+        } catch (StatusRuntimeException e) {
+            debug("(PUT request) StatusRunTimeException exception caught. Sent to Client.");
+            responseObserver.onError(e);
+        }
     }
 
     @Override
@@ -43,13 +49,18 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
         
         debug("(READ request) " + request.getSearchPattern());
         
-        TupleSpacesOuterClass.ReadResponse response = frontEndService.getBlockingStub().read(request);
+        try {
+            TupleSpacesOuterClass.ReadResponse response = frontEndService.getBlockingStub().read(request);
 
-        // Use responseObserver to send a single response back
-		responseObserver.onNext(response);
+            // Use responseObserver to send a single response back
+            responseObserver.onNext(response);
 
-		// When you are done, you must call onCompleted
-		responseObserver.onCompleted();
+            // When you are done, you must call onCompleted
+            responseObserver.onCompleted();
+        } catch (StatusRuntimeException e) {
+            debug("(READ request) StatusRunTimeException exception caught. Sent to Client.");
+            responseObserver.onError(e);
+        }
     }
 
 
@@ -57,13 +68,18 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void take(TupleSpacesOuterClass.TakeRequest request, StreamObserver<TupleSpacesOuterClass.TakeResponse> responseObserver) {
         debug("(TAKE request) " + request.getSearchPattern());
         
-        TupleSpacesOuterClass.TakeResponse response = frontEndService.getBlockingStub().take(request);
+        try {
+            TupleSpacesOuterClass.TakeResponse response = frontEndService.getBlockingStub().take(request);
 
-        // Use responseObserver to send a single response back
-		responseObserver.onNext(response);
+            // Use responseObserver to send a single response back
+            responseObserver.onNext(response);
 
-		// When you are done, you must call onCompleted
-		responseObserver.onCompleted();
+            // When you are done, you must call onCompleted
+            responseObserver.onCompleted();
+        } catch (StatusRuntimeException e) {
+            debug("(TAKE request) StatusRunTimeException exception caught. Sent to Client.");
+            responseObserver.onError(e);
+        }
     }
 
 
@@ -71,13 +87,18 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void getTupleSpacesState(TupleSpacesOuterClass.getTupleSpacesStateRequest request, StreamObserver<TupleSpacesOuterClass.getTupleSpacesStateResponse> responseObserver) {
         debug("(getTupleSpacesState request)");
         
-        TupleSpacesOuterClass.getTupleSpacesStateResponse response = frontEndService.getBlockingStub().getTupleSpacesState(request);
+        try {
+            TupleSpacesOuterClass.getTupleSpacesStateResponse response = frontEndService.getBlockingStub().getTupleSpacesState(request);
 
-        // Use responseObserver to send a single response back
-		responseObserver.onNext(response);
+            // Use responseObserver to send a single response back
+            responseObserver.onNext(response);
 
-		// When you are done, you must call onCompleted
-		responseObserver.onCompleted();
+            // When you are done, you must call onCompleted
+            responseObserver.onCompleted();
+        } catch (StatusRuntimeException e) {
+            debug("(getTupleSpacesState request) StatusRunTimeException exception caught. Sent to Client.");
+            responseObserver.onError(e);
+        }
     }
 
 
