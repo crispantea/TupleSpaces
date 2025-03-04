@@ -1,13 +1,14 @@
 package pt.ulisboa.tecnico.tuplespaces.client;
 
+import java.util.Arrays;
+import java.util.Scanner;
+
+import io.grpc.StatusRuntimeException;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass.PutRequest;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass.ReadRequest;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass.TakeRequest;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass.getTupleSpacesStateRequest;
 import pt.ulisboa.tecnico.tuplespaces.client.grpc.ClientService;
-
-import java.util.Arrays;
-import java.util.Scanner;
 
 public class CommandProcessor {
 
@@ -90,10 +91,15 @@ public class CommandProcessor {
         String tuple = split[1];
 
         PutRequest request = PutRequest.newBuilder().setNewTuple(tuple).build();
-        clientService.getBlockingStub().put(request);
 
-        debug("PUT command sent.");
-        System.out.println("OK");
+        try {
+            clientService.getBlockingStub().put(request);
+            debug("PUT command sent.");
+            System.out.println("OK");
+        } catch (StatusRuntimeException e) {
+            System.out.println("Caught exception with description: " + 
+            e.getStatus().getDescription());
+        }
         System.out.println();
     }
 
@@ -108,12 +114,17 @@ public class CommandProcessor {
         String tuple = split[1];
 
         ReadRequest request = ReadRequest.newBuilder().setSearchPattern(tuple).build();
-        String response = clientService.getBlockingStub().read(request).getResult();
 
-        debug("READ command sent.");
-        debug("(READ RESPONSE) Received: " + response);
-        System.out.println("OK");
-        System.out.println(response);
+        try {
+            String response = clientService.getBlockingStub().read(request).getResult();
+            debug("READ command sent.");
+            debug("(READ RESPONSE) Received: " + response);
+            System.out.println("OK");
+            System.out.println(response);
+        } catch (StatusRuntimeException e) {
+            System.out.println("Caught exception with description: " + 
+            e.getStatus().getDescription());
+        }
         System.out.println();
     }
 
@@ -127,31 +138,42 @@ public class CommandProcessor {
         
         // get the tuple
         String tuple = split[1];
-
+        
         TakeRequest request = TakeRequest.newBuilder().setSearchPattern(tuple).build();
-        String response = clientService.getBlockingStub().take(request).getResult();
 
-        debug("TAKE command sent.");
-        debug("(TAKE RESPONSE) Received: " + response);
-        System.out.println("OK");
-        System.out.println(response);
+        try {
+            String response = clientService.getBlockingStub().take(request).getResult();
+            debug("TAKE command sent.");
+            debug("(TAKE RESPONSE) Received: " + response);
+            System.out.println("OK");
+            System.out.println(response);
+        } catch (StatusRuntimeException e) {
+            System.out.println("Caught exception with description: " + 
+            e.getStatus().getDescription());
+        }
         System.out.println();
     }
 
     private void getTupleSpacesState(){
 
         getTupleSpacesStateRequest request = getTupleSpacesStateRequest.getDefaultInstance();
-        String response[] = clientService.getBlockingStub().getTupleSpacesState(request).getTupleList().toArray(new String[0]);
 
-        //System.out.println("[DEBUG]: getTupleSpacesState command sent.");
-        //System.out.println("[getTupleSpacesState RESPONSE]: Received:");
-        //for (String tuple : response) {
-        //    System.out.println("TUPLE: " + tuple);
-        //}
-        debug("getTupleSpacesState command sent.");
-        debug("(getTupleSpacesState RESPONSE) Received: " + response);
-        System.out.println("OK");
-        System.out.println(Arrays.toString(response));
+        try {
+            String response[] = clientService.getBlockingStub().getTupleSpacesState(request).getTupleList().toArray(new String[0]);
+
+            //System.out.println("[DEBUG]: getTupleSpacesState command sent.");
+            //System.out.println("[getTupleSpacesState RESPONSE]: Received:");
+            //for (String tuple : response) {
+            //    System.out.println("TUPLE: " + tuple);
+            //}
+            debug("getTupleSpacesState command sent.");
+            debug("(getTupleSpacesState RESPONSE) Received: " + response);
+            System.out.println("OK");
+            System.out.println(Arrays.toString(response));
+        } catch (StatusRuntimeException e) {
+            System.out.println("Caught exception with description: " + 
+            e.getStatus().getDescription());
+        }
         System.out.println();
     }
 
