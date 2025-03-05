@@ -32,9 +32,6 @@ public class ServerState {
         System.out.println("Error while waiting for a matching tuple: " + e);
         return null;
       }
-
-      // TODO: REMOVE
-      // System.out.println("[Leaving wait block] New tuple was added...");
     }
   }
 
