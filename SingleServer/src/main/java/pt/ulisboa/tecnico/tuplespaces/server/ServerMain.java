@@ -1,8 +1,5 @@
 package pt.ulisboa.tecnico.tuplespaces.server;
 
-import pt.ulisboa.tecnico.tuplespaces.server.domain.ServerState;
-import java.util.List;
-
 import io.grpc.BindableService;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
@@ -27,7 +24,7 @@ public class ServerMain {
         }
 
         // get the host and the port of the server or front-end
-        final int port = Integer.valueOf(args[0]);
+        port = Integer.valueOf(args[0]);
         
         boolean debug_mode = false;
         if (args.length == 2) {

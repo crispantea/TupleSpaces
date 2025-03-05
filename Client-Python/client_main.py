@@ -8,11 +8,6 @@ class ClientMain:
     def main(args: List[str]):
         print("Python Client")
 
-        # receive and print arguments
-        # print(f"Received {len(args)} arguments")
-        # for i, arg in enumerate(args):
-        #     print(f"arg[{i}] = {arg}")
-
         # check arguments
         if len(args) != 2 and len(args) != 3:
             print("Argument(s) missing!", file=sys.stderr)

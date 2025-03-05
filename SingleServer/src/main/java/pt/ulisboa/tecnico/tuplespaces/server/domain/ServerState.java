@@ -7,14 +7,13 @@ public class ServerState {
 
   private List<String> tuples;
 
-  // TODO: Use "synchronized" here ?????
   public ServerState() {
     this.tuples = new ArrayList<String>();
   }
 
   public synchronized void put(String tuple) {
     tuples.add(tuple);
-    notify();
+    notifyAll();
   }
 
   private synchronized String getMatchingTuple(String pattern) {
