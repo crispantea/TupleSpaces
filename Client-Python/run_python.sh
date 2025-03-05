@@ -34,7 +34,7 @@ else
     # If no arguments are passed, use default values
     ARG1="localhost:2001"
     ARG2="1"
-    ARG3="-debug"
+    ARG3="" #"-debug"
 fi
 
 # Execute the Python script with the defined arguments
