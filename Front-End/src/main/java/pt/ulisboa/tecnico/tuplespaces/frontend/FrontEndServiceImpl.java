@@ -26,7 +26,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void put(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
 
         debug("(PUT request) " + request.getNewTuple());
-
+        
         try {
             frontEndService.getBlockingStub().put(request);
         

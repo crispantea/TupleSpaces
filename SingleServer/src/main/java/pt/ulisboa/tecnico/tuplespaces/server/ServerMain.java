@@ -14,7 +14,7 @@ public class ServerMain {
 
     public static void main(String[] args) {
         // Print received arguments.
-        System.out.printf("Received %d arguments%n", args.length);
+        System.out.printf("Received %d arguments", args.length);
         for (int i = 0; i < args.length; i++) {
             System.out.printf("arg[%d] = %s%n", i, args[i]);
         }
@@ -22,7 +22,7 @@ public class ServerMain {
         // check arguments
         if (args.length != 1 && args.length != 2) {
             System.err.println("Argument(s) missing!");
-            System.err.printf("Usage: mvn exec:java -Dexec.args=<port> [-debug]%n");
+            System.err.println("Usage: mvn exec:java -Dexec.args=\"<port> [-debug]\"");
             return;
         }
 
@@ -36,7 +36,7 @@ public class ServerMain {
                 System.err.println("Running in debug mode...");
             } else {
                 System.err.println("Wrong argument(s)!");
-                System.err.println("Usage: mvn exec:java -Dexec.args=<port> [-debug]%n");
+                System.err.println("Usage: mvn exec:java -Dexec.args=\"<port> [-debug]\"");
                 return;
             }
         }
@@ -62,24 +62,6 @@ public class ServerMain {
         } catch (Exception e) {
             System.out.println("Error while awaiting for server termination: " + e);
         }
-
-
-
-        // #########################################################################################
-        // TODO: REMOVE (Used for testing basic features) ##########################################
-        // #########################################################################################
-        // state.put("<tuplo1,martim,11>");
-        // state.put("<tuplo2,antoine,20>");
-        //
-        // (new Thread(new RunnableClass(state))).start();
-        //
-        // String res = state.take("<tuplo3,test,33>");
-        // System.out.println(res);
-
-        // List<String> all_tuples = state.getTupleSpacesState();
-        // for (String tuple : all_tuples) {
-        //     System.out.println(tuple);
-        // }
     }
 }
 

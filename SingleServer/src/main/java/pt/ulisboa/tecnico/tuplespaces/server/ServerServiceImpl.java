@@ -11,6 +11,8 @@ import pt.ulisboa.tecnico.tuplespaces.server.domain.ServerState;
 public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
     private final boolean debug_mode;
+    private static final String BGN_TUPLE = "<";
+    private static final String END_TUPLE = ">";
 
     public ServerServiceImpl (boolean debug_mode) {
         this.debug_mode = debug_mode;
@@ -22,6 +24,12 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
         }
     }
 
+    private boolean inputIsValid(String input){
+        if (input.substring(0,1).equals(BGN_TUPLE) && input.endsWith(END_TUPLE) && !input.contains(" ") ) {
+            return true;
+        }
+        return  false;
+    }
 
 
     /* Server State initialization */
@@ -31,7 +39,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void put(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
         debug("(PUT request) " + request.getNewTuple());
 
-        if(!request.getNewTuple().matches("^<([^<>,]+(?:,[^<>,]+)*)>$")) {
+        if(!inputIsValid(request.getNewTuple())) {
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "Invalid input! The correct usage is : put <element[,more_elements]>").asRuntimeException());
             return;
@@ -55,7 +63,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void read(TupleSpacesOuterClass.ReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
         debug("(READ request) " + request.getSearchPattern());
         
-        if(!request.getSearchPattern().matches("^<([^<>,]+(?:,[^<>,]+)*)>$")) {
+        if(!inputIsValid(request.getSearchPattern())) {
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "Invalid input! The correct usage is : read <element[,more_elements]>").asRuntimeException());
             return;
@@ -79,7 +87,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void take(TupleSpacesOuterClass.TakeRequest request, StreamObserver<TupleSpacesOuterClass.TakeResponse> responseObserver) {
         debug("(TAKE request) " + request.getSearchPattern());
         
-        if(!request.getSearchPattern().matches("^<([^<>,]+(?:,[^<>,]+)*)>$")) {
+        if(!inputIsValid(request.getSearchPattern())) {
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "Invalid input! The correct usage is : take <element[,more_elements]>").asRuntimeException());
             return;

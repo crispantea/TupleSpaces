@@ -8,7 +8,6 @@ public class ClientService {
     private final ManagedChannel channel;
     private final TupleSpacesGrpc.TupleSpacesBlockingStub blockingStub;
 
-    // TODO: Find out what is cliend_id
     public ClientService(String host_port, int client_id) {
         this.channel = ManagedChannelBuilder.forTarget(host_port).usePlaintext().build();
         this.blockingStub = TupleSpacesGrpc.newBlockingStub(channel);

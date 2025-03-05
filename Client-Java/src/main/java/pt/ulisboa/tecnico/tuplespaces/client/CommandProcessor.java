@@ -160,12 +160,6 @@ public class CommandProcessor {
 
         try {
             String response[] = clientService.getBlockingStub().getTupleSpacesState(request).getTupleList().toArray(new String[0]);
-
-            //System.out.println("[DEBUG]: getTupleSpacesState command sent.");
-            //System.out.println("[getTupleSpacesState RESPONSE]: Received:");
-            //for (String tuple : response) {
-            //    System.out.println("TUPLE: " + tuple);
-            //}
             debug("getTupleSpacesState command sent.");
             debug("(getTupleSpacesState RESPONSE) Received: " + response);
             System.out.println("OK");
