@@ -1,5 +1,6 @@
 from typing import List
 
+import sys
 import TupleSpaces_pb2_grpc, TupleSpaces_pb2
 
 class CommandProcessor:
@@ -18,7 +19,7 @@ class CommandProcessor:
 
     def debug(self, message):
         if self.debug_mode:
-            print("[DEBUG] " + message)
+            print("[DEBUG] " + message, file=sys.stderr)
 
     def parse_input(self):
         exit_flag = False
