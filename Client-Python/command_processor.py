@@ -1,6 +1,7 @@
 from typing import List
 
 import sys
+import grpc
 import TupleSpaces_pb2_grpc, TupleSpaces_pb2
 
 class CommandProcessor:
@@ -52,11 +53,19 @@ class CommandProcessor:
 
         # get the tuple
         tuple_data = split[1]
-        self.client_service.get_stub().put(TupleSpaces_pb2.PutRequest(newTuple=tuple_data))
+        try:
+            self.client_service.get_stub().put(TupleSpaces_pb2.PutRequest(newTuple=tuple_data))
+            
+            # messages
+            self.debug("PUT command sent.")
+            print("OK")
+            
+        except grpc.RpcError as e:
+            print(f"Caught exception with description: {e.details()}")
 
-        # messages
-        self.debug("PUT command sent.")
-        print("OK")
+            
+            
+
         print()
 
     def read(self, split: List[str]):
@@ -67,13 +76,18 @@ class CommandProcessor:
 
         # get the tuple
         tuple_data = split[1]
-        response = self.client_service.get_stub().read(TupleSpaces_pb2.ReadRequest(searchPattern=tuple_data)).result
+        try:
+            response = self.client_service.get_stub().read(TupleSpaces_pb2.ReadRequest(searchPattern=tuple_data)).result
 
-        # messages
-        self.debug("READ command sent.")
-        self.debug("(READ RESPONSE) Received: " + str(response))
-        print("OK")
-        print(response)
+            # messages
+            self.debug("READ command sent.")
+            self.debug("(READ RESPONSE) Received: " + str(response))
+            print("OK")
+            print(response)
+            
+        except grpc.RpcError as e:
+            print(f"Caught exception with description: {e.details()}")
+
         print()
 
     def take(self, split: List[str]):
@@ -84,24 +98,34 @@ class CommandProcessor:
 
         # get the tuple
         tuple_data = split[1]
-        response = self.client_service.get_stub().take(TupleSpaces_pb2.TakeRequest(searchPattern=tuple_data)).result
+        try:
+            response = self.client_service.get_stub().take(TupleSpaces_pb2.TakeRequest(searchPattern=tuple_data)).result
 
-        # messages
-        self.debug("TAKE command sent.")
-        self.debug("(TAKE RESPONSE) Received: " + str(response))
-        print("OK")
-        print(response)
+            # messages
+            self.debug("TAKE command sent.")
+            self.debug("(TAKE RESPONSE) Received: " + str(response))
+            print("OK")
+            print(response)
+            
+        except grpc.RpcError as e:
+            print(f"Caught exception with description: {e.details()}")
+
         print()
 
     def get_tuple_spaces_state(self):
 
-        response = self.client_service.get_stub().getTupleSpacesState(TupleSpaces_pb2.getTupleSpacesStateRequest()).tuple
-        
-        # messages
-        self.debug("getTupleSpacesState command sent.")
-        self.debug("(getTupleSpacesState RESPONSE) Received: " + str(response))
-        print("OK")
-        print(response)
+        try:
+            response = self.client_service.get_stub().getTupleSpacesState(TupleSpaces_pb2.getTupleSpacesStateRequest()).tuple
+            
+            # messages
+            self.debug("getTupleSpacesState command sent.")
+            self.debug("(getTupleSpacesState RESPONSE) Received: " + str(response))
+            print("OK")
+            print(response)
+            
+        except grpc.RpcError as e:
+            print(f"Caught exception with description: {e.details()}")
+
         print()
 
 
