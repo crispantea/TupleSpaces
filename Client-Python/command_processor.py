@@ -63,10 +63,7 @@ class CommandProcessor:
             
         except grpc.RpcError as e:
             print(f"Caught exception with description: {e.details()}")
-
-            
-            
-
+        
         print()
 
     def read(self, split: List[str]):

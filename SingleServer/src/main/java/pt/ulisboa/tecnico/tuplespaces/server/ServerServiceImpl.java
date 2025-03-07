@@ -3,6 +3,8 @@ package pt.ulisboa.tecnico.tuplespaces.server;
 import java.util.List;
 
 import static io.grpc.Status.INVALID_ARGUMENT;
+import static io.grpc.Status.CANCELLED;
+
 import io.grpc.stub.StreamObserver;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesGrpc;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass;
@@ -25,10 +27,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     }
 
     private boolean inputIsValid(String input){
-        if (input.substring(0,1).equals(BGN_TUPLE) && input.endsWith(END_TUPLE) && !input.contains(" ") ) {
-            return true;
-        }
-        return  false;
+        return  input.substring(0,1).equals(BGN_TUPLE) && input.endsWith(END_TUPLE) && !input.contains(" ");
     }
 
 
@@ -40,6 +39,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
         debug("(PUT request) " + request.getNewTuple());
 
         if(!inputIsValid(request.getNewTuple())) {
+            debug("(PUT request) Invalid Input! RuntimeException exception sent to FrontEnd.");
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "Invalid input! The correct usage is : put <element[,more_elements]>").asRuntimeException());
             return;
@@ -64,22 +64,29 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
         debug("(READ request) " + request.getSearchPattern());
         
         if(!inputIsValid(request.getSearchPattern())) {
+            debug("(READ request) Invalid Input! RuntimeException exception sent to FrontEnd.");
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "Invalid input! The correct usage is : read <element[,more_elements]>").asRuntimeException());
             return;
         }
 
-        // Put the requested tuple
-        String res = state.read(request.getSearchPattern());
-        
-        // Create response to send
-        TupleSpacesOuterClass.ReadResponse response = TupleSpacesOuterClass.ReadResponse.newBuilder().setResult(res).build();
+        try {
+            // Put the requested tuple
+            String res = state.read(request.getSearchPattern());
+            
+            // Create response to send
+            TupleSpacesOuterClass.ReadResponse response = TupleSpacesOuterClass.ReadResponse.newBuilder().setResult(res).build();
 
-        // Use responseObserver to send a single response back
-		responseObserver.onNext(response);
+            // Use responseObserver to send a single response back
+            responseObserver.onNext(response);
 
-		// When you are done, you must call onCompleted
-		responseObserver.onCompleted();
+            // When you are done, you must call onCompleted
+            responseObserver.onCompleted();
+        } catch (InterruptedException e) {
+            debug("(READ request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
+            responseObserver.onError(CANCELLED.withDescription("The operation was cancelled by the client. Please try again later.")
+            .asRuntimeException());      
+        }
     }
 
 
@@ -88,22 +95,29 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
         debug("(TAKE request) " + request.getSearchPattern());
         
         if(!inputIsValid(request.getSearchPattern())) {
+            debug("(TAKE request) Invalid Input! RuntimeException exception sent to FrontEnd.");
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "Invalid input! The correct usage is : take <element[,more_elements]>").asRuntimeException());
             return;
         }
 
-        // Put the requested tuple
-        String res = state.take(request.getSearchPattern());
-        
-        // Create response to send
-        TupleSpacesOuterClass.TakeResponse response = TupleSpacesOuterClass.TakeResponse.newBuilder().setResult(res).build();
+        try {
+            // Put the requested tuple
+            String res = state.take(request.getSearchPattern());
+            
+            // Create response to send
+            TupleSpacesOuterClass.TakeResponse response = TupleSpacesOuterClass.TakeResponse.newBuilder().setResult(res).build();
+   
+            // Use responseObserver to send a single response back
+            responseObserver.onNext(response);
 
-        // Use responseObserver to send a single response back
-		responseObserver.onNext(response);
-
-		// When you are done, you must call onCompleted
-		responseObserver.onCompleted();
+            // When you are done, you must call onCompleted
+            responseObserver.onCompleted();
+        } catch (InterruptedException e) {
+            debug("(TAKE request) Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
+            responseObserver.onError(CANCELLED.withDescription("The operation was cancelled by the client. Please try again later.")
+            .asRuntimeException());      
+        }
     }
 
 

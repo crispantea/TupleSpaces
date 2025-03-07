@@ -98,7 +98,7 @@ public class CommandProcessor {
             System.out.println("OK");
         } catch (StatusRuntimeException e) {
             System.out.println("Caught exception with description: " + 
-            e.getStatus().getDescription());
+            e.getStatus().getDescription() + "\nAnd with code: " + e.getStatus().getCode());
         }
         System.out.println();
     }
@@ -123,7 +123,7 @@ public class CommandProcessor {
             System.out.println(response);
         } catch (StatusRuntimeException e) {
             System.out.println("Caught exception with description: " + 
-            e.getStatus().getDescription());
+            e.getStatus().getDescription() + "\nAnd with code: " + e.getStatus().getCode());
         }
         System.out.println();
     }
@@ -149,7 +149,7 @@ public class CommandProcessor {
             System.out.println(response);
         } catch (StatusRuntimeException e) {
             System.out.println("Caught exception with description: " + 
-            e.getStatus().getDescription());
+            e.getStatus().getDescription() + "\nAnd with code: " + e.getStatus().getCode());
         }
         System.out.println();
     }
@@ -166,7 +166,7 @@ public class CommandProcessor {
             System.out.println(Arrays.toString(response));
         } catch (StatusRuntimeException e) {
             System.out.println("Caught exception with description: " + 
-            e.getStatus().getDescription());
+            e.getStatus().getDescription() + "\nAnd with code: " + e.getStatus().getCode());
         }
         System.out.println();
     }
