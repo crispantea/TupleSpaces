@@ -40,6 +40,7 @@ class CommandProcessor:
                     self.get_tuple_spaces_state()
                 elif command == self.EXIT:
                     exit_flag = True
+                    self.client_service.shutdown()
                 else:
                     self.print_usage()
             except EOFError:

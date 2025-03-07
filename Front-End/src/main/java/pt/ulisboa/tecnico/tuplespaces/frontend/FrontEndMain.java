@@ -37,7 +37,8 @@ public class FrontEndMain {
             }
         }
 
-        final BindableService impl = new FrontEndServiceImpl(new FrontEndService(host_port), debug_mode);
+        FrontEndService frontEndService = new FrontEndService(host_port);
+        final BindableService impl = new FrontEndServiceImpl(frontEndService, debug_mode);
 
         // Create a new front-end server to listen on port.
         Server frontEndServer = ServerBuilder.forPort(remote_port).addService(impl).build();
@@ -57,5 +58,7 @@ public class FrontEndMain {
         } catch (Exception e) {
             System.out.println("Error while awaiting for Front-End termination: " + e);
         }
+
+        frontEndServer.shutdown();
     }
 }
