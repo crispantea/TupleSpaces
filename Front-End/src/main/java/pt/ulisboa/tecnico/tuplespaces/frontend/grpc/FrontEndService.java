@@ -4,23 +4,31 @@ import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesGrpc;
 
-public class FrontEndService {
-    private final ManagedChannel channel;
-    private final TupleSpacesGrpc.TupleSpacesBlockingStub blockingStub;
+import java.util.ArrayList;
+import java.util.List;
 
-    public FrontEndService(String host_port) {
-        this.channel = ManagedChannelBuilder.forTarget(host_port).usePlaintext().build();
-        this.blockingStub = TupleSpacesGrpc.newBlockingStub(channel);
+public class FrontEndService {
+    private final List<ManagedChannel> channels = new ArrayList<ManagedChannel>();
+    private final List<TupleSpacesGrpc.TupleSpacesBlockingStub> stubs = new ArrayList<TupleSpacesGrpc.TupleSpacesBlockingStub>();
+    //private final TupleSpacesGrpc.TupleSpacesBlockingStub blockingStub;
+
+    public FrontEndService(List<String> servers) {
+        for (String host_port : servers) {
+            this.channels.add(ManagedChannelBuilder.forTarget(host_port).usePlaintext().build());
+            this.stubs.add(TupleSpacesGrpc.newBlockingStub(this.channels.get(-1)));
+        }
     }
 
     
-    // Getter method to retrieve the stub for making gRPC requests
-    public TupleSpacesGrpc.TupleSpacesBlockingStub getBlockingStub() {
-        return blockingStub;
+    // Getter method to retrieve the stubs for making gRPC requests
+    public List<TupleSpacesGrpc.TupleSpacesBlockingStub> getStubs() {
+        return this.stubs;
     }
 
-    // Method to properly shut down the gRPC channel when it's no longer needed
+    // Method to properly shut down the gRPC channels when no longer needed
     public void shutdown() {
-        channel.shutdownNow();
+        for (ManagedChannel channel : this.channels) {
+            channel.shutdownNow();
+        }
     }
 }
