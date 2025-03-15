@@ -22,7 +22,9 @@
 
 		<mainclass>pt.ulisboa.tecnico.tuplespaces.frontend.FrontEndMain</mainclass>
 		<frontend.port>2001</frontend.port>
-		<server.hostport>localhost:3001</server.hostport>
+		<server.hostport1>localhost:3001</server.hostport1>
+		<server.hostport2>localhost:3002</server.hostport2>
+		<server.hostport3>localhost:3003</server.hostport3>
 
 	</properties>
 
@@ -64,7 +66,9 @@
 					<mainClass>${mainclass}</mainClass>
 					<arguments>
 						<argument>${frontend.port}</argument>
-						<argument>${server.hostport}</argument>
+						<argument>${server.hostport1}</argument>
+						<argument>${server.hostport2}</argument>
+						<argument>${server.hostport3}</argument>
 						<!-- <argument>-debug</argument> -->
 					</arguments>
 				</configuration>

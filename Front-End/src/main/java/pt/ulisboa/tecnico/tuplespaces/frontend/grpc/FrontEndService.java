@@ -9,19 +9,19 @@ import java.util.List;
 
 public class FrontEndService {
     private final List<ManagedChannel> channels = new ArrayList<ManagedChannel>();
-    private final List<TupleSpacesGrpc.TupleSpacesBlockingStub> stubs = new ArrayList<TupleSpacesGrpc.TupleSpacesBlockingStub>();
+    private final List<TupleSpacesGrpc.TupleSpacesStub> stubs = new ArrayList<TupleSpacesGrpc.TupleSpacesStub>();
     //private final TupleSpacesGrpc.TupleSpacesBlockingStub blockingStub;
 
     public FrontEndService(List<String> servers) {
         for (String host_port : servers) {
             this.channels.add(ManagedChannelBuilder.forTarget(host_port).usePlaintext().build());
-            this.stubs.add(TupleSpacesGrpc.newBlockingStub(this.channels.get(-1)));
+            this.stubs.add(TupleSpacesGrpc.newStub(this.channels.get(this.channels.size()-1)));
         }
     }
 
     
     // Getter method to retrieve the stubs for making gRPC requests
-    public List<TupleSpacesGrpc.TupleSpacesBlockingStub> getStubs() {
+    public List<TupleSpacesGrpc.TupleSpacesStub> getStubs() {
         return this.stubs;
     }
 
