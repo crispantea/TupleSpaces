@@ -20,8 +20,15 @@ public class ReadResponseObserver implements StreamObserver<TupleSpacesOuterClas
 
     @Override
     public void onError(Throwable t) {
-        System.err.println("Erro ao processar a requisição: " + t.getMessage());
-        t.printStackTrace();  // Se você precisar imprimir a stack trace do erro
+        // When reading the frontend doesn't for all the responses. The unhandled responses will
+        // give this error. As it's supposed to happen, we don't print the error.
+        // See https://github.com/tecnico-distsys/A52-Tuplespaces-2025/issues/4 for more details.
+        if (t.getMessage().equals("CANCELLED: io.grpc.Context was cancelled without error")) {
+            return;
+        }
+
+        System.err.println("Error while processing request: " + t.getMessage());
+        t.printStackTrace();
     }
 
     @Override
