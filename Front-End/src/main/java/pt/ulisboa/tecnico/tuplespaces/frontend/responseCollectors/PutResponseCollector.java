@@ -1,20 +1,17 @@
 package pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors;
 
+import java.util.concurrent.CountDownLatch;
+
 public class PutResponseCollector {
 
-    Integer numberOfResponses;
+    CountDownLatch latch;
 
-    public PutResponseCollector() {
-        numberOfResponses = 0;
+    public PutResponseCollector(CountDownLatch latch) {
+        this.latch = latch;
     }
 
     synchronized public void addResponse() {
-        numberOfResponses += 1;
-        notify();
+        latch.countDown();
     }
 
-    synchronized public void waitUntilAllReceived(int n) throws InterruptedException {
-        while (numberOfResponses < n) 
-            wait();
-    }
 }

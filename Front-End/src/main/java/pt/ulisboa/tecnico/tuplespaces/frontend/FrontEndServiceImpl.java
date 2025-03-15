@@ -12,14 +12,18 @@ import pt.ulisboa.tecnico.tuplespaces.frontend.observers.ReadResponseObserver;
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.ReadResponseCollector;
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.PutResponseCollector;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
-
+    
     private final FrontEndService frontEndService;
     private final boolean debug_mode;
+
+    private static final Integer TIMEOUT = 2;
 
     public FrontEndServiceImpl(FrontEndService frontEndService, boolean debug_mode) {
         this.frontEndService = frontEndService;
@@ -36,23 +40,34 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void put(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
 
         debug("(PUT request) " + request.getNewTuple());
-        
-        PutResponseCollector responseCollector = new PutResponseCollector();
+
+        PutResponseCollector responseCollector;
+        boolean countdownReachedZero = false;
         
         try {
-            List<PutResponseObserver> observers = new ArrayList<>();
-            for (int i = 0; i < frontEndService.getStubs().size(); i++) {
-                observers.add(new PutResponseObserver(responseCollector));
-            }
 
-            for (int i = 0; i < frontEndService.getStubs().size(); i++) {
-                TupleSpacesGrpc.TupleSpacesStub stub = frontEndService.getStubs().get(i);
-                PutResponseObserver observer = observers.get(i);
-                
-                stub.put(request, observer);
-            }
+            while(!countdownReachedZero) {
 
-            responseCollector.waitUntilAllReceived(3);
+                // Initializes the latch and response collector in every iteration 
+                // because a latch cannot be reused. If the await() times out, the 
+                // loop restarts and both need to be reinitialized to handle new requests.
+                CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
+                responseCollector = new PutResponseCollector(latch);
+
+                List<PutResponseObserver> observers = new ArrayList<>();
+                for (int i = 0; i < frontEndService.getStubs().size(); i++) {
+                    observers.add(new PutResponseObserver(responseCollector));
+                }
+
+                for (int i = 0; i < frontEndService.getStubs().size(); i++) {
+                    TupleSpacesGrpc.TupleSpacesStub stub = frontEndService.getStubs().get(i);
+                    PutResponseObserver observer = observers.get(i);
+                    
+                    stub.put(request, observer);
+                }
+
+                countdownReachedZero = latch.await(TIMEOUT, TimeUnit.SECONDS);
+            }
 
             TupleSpacesOuterClass.PutResponse response = TupleSpacesOuterClass.PutResponse.newBuilder().build();
             responseObserver.onNext(response);
@@ -68,26 +83,42 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     public void read(TupleSpacesOuterClass.ReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
         
         debug("(READ request) " + request.getSearchPattern());
-        
-        ReadResponseCollector responseCollector = new ReadResponseCollector();
+
+        ReadResponseCollector responseCollector = null;
+        boolean countdownReachedZero = false;
 
         try {
-            List<ReadResponseObserver> observers = new ArrayList<>();
-            for (int i = 0; i < frontEndService.getStubs().size(); i++) {
-                observers.add(new ReadResponseObserver(responseCollector));
-            }
-            
-            for (int i = 0; i < frontEndService.getStubs().size(); i++) {
-                TupleSpacesGrpc.TupleSpacesStub stub = frontEndService.getStubs().get(i);
-                ReadResponseObserver observer = observers.get(i);
-                
-                stub.read(request, observer);
-            }
 
-            responseCollector.waitUntilFirstResponseReceived();
+            while(!countdownReachedZero) {
+
+                // Initializes the latch and response collector in every iteration 
+                // because a latch cannot be reused. If the await() times out, the 
+                // loop restarts and both need to be reinitialized to handle new requests.
+                CountDownLatch latch = new CountDownLatch(1);
+                responseCollector = new ReadResponseCollector(latch);
+
+                List<ReadResponseObserver> observers = new ArrayList<>();
+                for (int i = 0; i < frontEndService.getStubs().size(); i++) {
+                    observers.add(new ReadResponseObserver(responseCollector));
+                }
+                
+                for (int i = 0; i < frontEndService.getStubs().size(); i++) {
+                    TupleSpacesGrpc.TupleSpacesStub stub = frontEndService.getStubs().get(i);
+                    ReadResponseObserver observer = observers.get(i);
+                    
+                    stub.read(request, observer);
+                }
+
+                countdownReachedZero = latch.await(TIMEOUT, TimeUnit.SECONDS);
+            }
             
-            responseObserver.onNext(responseCollector.getCollectedResponse());
-            responseObserver.onCompleted();
+            
+            if (responseCollector != null) {
+                responseObserver.onNext(responseCollector.getCollectedResponse());
+                responseObserver.onCompleted();
+            } else {
+                throw new IllegalStateException("ResponseCollector was not initialized.");
+            }
 
         } catch (StatusRuntimeException e) {
             debug("(READ request) StatusRunTimeException exception caught. Sent to Client.");
