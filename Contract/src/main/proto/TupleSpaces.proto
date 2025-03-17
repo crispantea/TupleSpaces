@@ -5,19 +5,11 @@ package pt.ulisboa.tecnico.tuplespaces.centralized.contract;
 message PutRequest {
   string newTuple = 1;
 }
-message ServerPutRequest {
-  int32 requestId = 1;
-  string newTuple = 2;
-}
 message PutResponse {
 }
 
 message ReadRequest {
   string searchPattern = 1;
-}
-message ServerReadRequest {
-  int32 requestId = 1;
-  string searchPattern = 2;
 }
 message ReadResponse {
   string result = 1;
@@ -36,10 +28,8 @@ message getTupleSpacesStateResponse {
 }
 
 service TupleSpaces {
-  rpc frontendPut(PutRequest) returns (PutResponse);
-  rpc serverPut(ServerPutRequest) returns (PutResponse);
-  rpc frontendRead(ReadRequest) returns (ReadResponse);
-  rpc serverRead(ServerReadRequest) returns (ReadResponse);
+  rpc put(PutRequest) returns (PutResponse);
+  rpc read(ReadRequest) returns (ReadResponse);
   rpc take(TakeRequest) returns (TakeResponse);
   rpc getTupleSpacesState(getTupleSpacesStateRequest) returns (getTupleSpacesStateResponse);
 }

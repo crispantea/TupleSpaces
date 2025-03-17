@@ -25,8 +25,6 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
     private static final Integer TIMEOUT = 2;
 
-    private Integer request_id = 0;
-
     public FrontEndServiceImpl(FrontEndService frontEndService, boolean debug_mode) {
         this.frontEndService = frontEndService;
         this.debug_mode = debug_mode;
@@ -39,16 +37,12 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     }
 
     @Override
-    public void frontendPut(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
+    public void put(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
 
         debug("(PUT request) " + request.getNewTuple());
 
         PutResponseCollector responseCollector;
         boolean countdownReachedZero = false;
-
-        // Create request with current id (doesn't increment when duplicate)
-        TupleSpacesOuterClass.ServerPutRequest serverRequest = TupleSpacesOuterClass.ServerPutRequest.newBuilder().setRequestId(request_id).setNewTuple(request.getNewTuple()).build();
-        request_id++;
         
         try {
 
@@ -69,7 +63,7 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
                     TupleSpacesGrpc.TupleSpacesStub stub = frontEndService.getStubs().get(i);
                     PutResponseObserver observer = observers.get(i);
                     
-                    stub.serverPut(serverRequest, observer);
+                    stub.put(request, observer);
                 }
 
                 countdownReachedZero = latch.await(TIMEOUT, TimeUnit.SECONDS);
@@ -86,21 +80,17 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     }
 
     @Override
-    public void frontendRead(TupleSpacesOuterClass.ReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
+    public void read(TupleSpacesOuterClass.ReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
         
         debug("(READ request) " + request.getSearchPattern());
 
         ReadResponseCollector responseCollector = null;
         boolean countdownReachedZero = false;
 
-        // Create request with current id (doesn't increment when duplicate)
-        TupleSpacesOuterClass.ServerReadRequest frontendRequest = TupleSpacesOuterClass.ServerReadRequest.newBuilder().setRequestId(request_id).setSearchPattern(request.getSearchPattern()).build();
-        request_id++;
-
         try {
+
             while(!countdownReachedZero) {
-                debug("New message with id: " + request_id);
-                debug("Frontend stubs size: " + frontEndService.getStubs().size());
+
                 // Initializes the latch and response collector in every iteration 
                 // because a latch cannot be reused. If the await() times out, the 
                 // loop restarts and both need to be reinitialized to handle new requests.
@@ -116,12 +106,12 @@ public class FrontEndServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
                     TupleSpacesGrpc.TupleSpacesStub stub = frontEndService.getStubs().get(i);
                     ReadResponseObserver observer = observers.get(i);
                     
-                    stub.serverRead(frontendRequest, observer);
+                    stub.read(request, observer);
                 }
 
                 countdownReachedZero = latch.await(TIMEOUT, TimeUnit.SECONDS);
             }
-
+            
             
             if (responseCollector != null) {
                 responseObserver.onNext(responseCollector.getCollectedResponse());

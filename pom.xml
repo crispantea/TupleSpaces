@@ -15,7 +15,7 @@
 	<modules>
 		<module>Contract</module>
 		<module>Client-Java</module>
-		<module>Server</module>
+		<module>SingleServer</module>
 		<module>Front-End</module>
 		<!-- TO DO
 
