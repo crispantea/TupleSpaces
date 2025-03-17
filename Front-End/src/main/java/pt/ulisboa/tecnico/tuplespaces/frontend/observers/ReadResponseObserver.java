@@ -33,6 +33,6 @@ public class ReadResponseObserver implements StreamObserver<TupleSpacesOuterClas
 
     @Override
     public void onCompleted() {
-        System.out.println("A requisição foi completada.");
+        System.out.println("Request completed.");
     }
 }

@@ -20,12 +20,12 @@ public class PutResponseObserver implements StreamObserver<TupleSpacesOuterClass
 
     @Override
     public void onError(Throwable t) {
-        System.err.println("Erro ao processar a requisição: " + t.getMessage());
+        System.err.println("Error while processing request: " + t.getMessage());
         t.printStackTrace();  // Se você precisar imprimir a stack trace do erro
     }
 
     @Override
     public void onCompleted() {
-        System.out.println("A requisição foi completada.");
+        System.out.println("Request completed.");
     }
 }
