@@ -16,10 +16,12 @@ public class ServerState {
     notifyAll();
   }
 
-  private synchronized String getMatchingTuple(String pattern) throws InterruptedException  {
+  private synchronized String getMatchingTuple(String pattern, boolean match_regex) throws InterruptedException  {
     while (true) {
       for (String tuple : this.tuples) {
-        if (tuple.matches(pattern)) {
+        if (match_regex && tuple.matches(pattern)) {
+          return tuple;
+        } else if (!match_regex && tuple.equals(pattern)) {
           return tuple;
         }
       }
@@ -38,11 +40,11 @@ public class ServerState {
   //'throws' declaration is enough to propagate the exception to the calling functions.
 
   public String read(String pattern) throws InterruptedException{
-    return getMatchingTuple(pattern);
+    return getMatchingTuple(pattern, true);
   }
 
   public synchronized String take(String pattern) throws InterruptedException {
-      String matching_tuple = getMatchingTuple(pattern);
+      String matching_tuple = getMatchingTuple(pattern, false);
       this.tuples.remove(matching_tuple);
       return matching_tuple;
   }
