@@ -16,6 +16,8 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     private static final String BGN_TUPLE = "<";
     private static final String END_TUPLE = ">";
 
+    private int last_request = -1;
+
     public ServerServiceImpl (boolean debug_mode) {
         this.debug_mode = debug_mode;
     }
@@ -35,8 +37,15 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     private ServerState state = new ServerState();
 
     @Override
-    public void put(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
+    public void serverPut(TupleSpacesOuterClass.ServerPutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
         debug("(PUT request) " + request.getNewTuple());
+
+        // Check if request is duplicate
+        if (request.getRequestId() <= last_request) {
+            debug("(PUT request) Duplicate put request.");
+            return;
+        }
+        if (request.getRequestId() > last_request) last_request = request.getRequestId();
 
         if(!inputIsValid(request.getNewTuple())) {
             debug("(PUT request) Invalid Input! RuntimeException exception sent to FrontEnd.");
@@ -60,8 +69,15 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
 
     @Override
-    public void read(TupleSpacesOuterClass.ReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
+    public void serverRead(TupleSpacesOuterClass.ServerReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
         debug("(READ request) " + request.getSearchPattern());
+
+        // Check if request is duplicate
+        if (request.getRequestId() <= last_request) {
+            debug("(READ request) Duplicate read request.");
+            return;
+        }
+        if (request.getRequestId() > last_request) last_request = request.getRequestId();
         
         if(!inputIsValid(request.getSearchPattern())) {
             debug("(READ request) Invalid Input! RuntimeException exception sent to FrontEnd.");

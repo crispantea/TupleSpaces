@@ -93,7 +93,7 @@ public class CommandProcessor {
         PutRequest request = PutRequest.newBuilder().setNewTuple(tuple).build();
 
         try {
-            clientService.getBlockingStub().put(request);
+            clientService.getBlockingStub().frontendPut(request);
             debug("PUT command sent.");
             System.out.println("OK");
         } catch (StatusRuntimeException e) {
@@ -116,7 +116,7 @@ public class CommandProcessor {
         ReadRequest request = ReadRequest.newBuilder().setSearchPattern(tuple).build();
 
         try {
-            String response = clientService.getBlockingStub().read(request).getResult();
+            String response = clientService.getBlockingStub().frontendRead(request).getResult();
             debug("READ command sent.");
             debug("(READ RESPONSE) Received: " + response);
             System.out.println("OK");
