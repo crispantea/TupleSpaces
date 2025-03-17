@@ -120,6 +120,29 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         }
     }
 
+    @Override
+    public void enterCS(ServerFrontEndOuterClass.enterCSRequest request, StreamObserver<ServerFrontEndOuterClass.enterCSResponse> responseObserver) {
+
+        try {
+            state.enterCriticalSection(request.getClientId());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Thread interrupted while entering critical section: " + e.getMessage());
+        }
+
+        responseObserver.onNext(ServerFrontEndOuterClass.enterCSResponse.newBuilder().build());
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void exitCS(ServerFrontEndOuterClass.exitCSRequest request, StreamObserver<ServerFrontEndOuterClass.exitCSResponse> responseObserver) {
+
+        state.exitCriticalSection(request.getClientId());
+
+        responseObserver.onNext(ServerFrontEndOuterClass.exitCSResponse.newBuilder().build());
+        responseObserver.onCompleted();
+    }
+
 
     // @Override
     // public void getTupleSpacesState(TupleSpacesOuterClass.getTupleSpacesStateRequest request, StreamObserver<TupleSpacesOuterClass.getTupleSpacesStateResponse> responseObserver) {

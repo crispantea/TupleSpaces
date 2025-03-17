@@ -5,11 +5,11 @@ import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterCl
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.CriticalSectionCollector;
 
 
-public class CriticalSectionObserver implements StreamObserver<ServerFrontEndOuterClass.enterCSResponse> {
+public class EnterCriticalSectionObserver implements StreamObserver<ServerFrontEndOuterClass.enterCSResponse> {
     
     CriticalSectionCollector responseCollector;
 
-    public CriticalSectionObserver(CriticalSectionCollector responseCollector) {
+    public EnterCriticalSectionObserver(CriticalSectionCollector responseCollector) {
         this.responseCollector = responseCollector;
     }
 

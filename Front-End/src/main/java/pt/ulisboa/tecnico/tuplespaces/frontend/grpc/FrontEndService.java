@@ -6,13 +6,15 @@ import io.grpc.ManagedChannelBuilder;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndGrpc;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterClass;
 
-import pt.ulisboa.tecnico.tuplespaces.frontend.observers.CriticalSectionObserver;
+import pt.ulisboa.tecnico.tuplespaces.frontend.observers.EnterCriticalSectionObserver;
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.CriticalSectionCollector;
 
 import java.util.concurrent.CountDownLatch;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import pt.ulisboa.tecnico.tuplespaces.frontend.observers.ExitCriticalSectionObserver;
 
 public class FrontEndService {
     private final List<ManagedChannel> channels = new ArrayList<ManagedChannel>();
@@ -40,21 +42,37 @@ public class FrontEndService {
     }
 
 
-    // public void enterCriticalSection(Integer client_id) {
-    //     int[] voterSet = {client_id % 3, (client_id + 1) % 3};
-    //     CountDownLatch latch = new CountDownLatch(voterSet.length);
+    public void enterCriticalSection(Integer client_id) {
+        int[] voterSet = {client_id % 3, (client_id + 1) % 3};
+        CountDownLatch latch = new CountDownLatch(voterSet.length);
 
-    //     for (int server : voterSet) {
-    //         stubs.get(server).enterCS(new CriticalSectionObserver(new CriticalSectionCollector(latch)));
-    //     }
+        for (int server : voterSet) {
+            this.getStubs().get(server).enterCS(ServerFrontEndOuterClass.enterCSRequest.newBuilder().setClientId(client_id).build(), new EnterCriticalSectionObserver(new CriticalSectionCollector(latch)));
+        }
 
-    //     for (int server : voterSet) {
-    //             TupleSpacesGrpc.TupleSpacesStub stub = this.getStubs().get(server);
-                
-    //             stub.read(request, new ReadResponseObserver(responseCollector));
-    //     }
+        try {
+            latch.await();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt(); // Restore the interrupt status
+            System.err.println("Thread was interrupted while waiting: " + e.getMessage());
+            // Add throw execption
+        }
+    }
 
-    //     latch.await();
-    // }
+    public void exitCriticalSection(Integer client_id) {
+        int[] voterSet = {client_id % 3, (client_id + 1) % 3};
+        CountDownLatch latch = new CountDownLatch(voterSet.length);
 
+        for (int server : voterSet) {
+            this.getStubs().get(server).exitCS(ServerFrontEndOuterClass.exitCSRequest.newBuilder().setClientId(client_id).build(), new ExitCriticalSectionObserver(new CriticalSectionCollector(latch)));
+        }
+
+        try {
+            latch.await();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt(); // Restore the interrupt status
+            System.err.println("Thread was interrupted while waiting: " + e.getMessage());
+            // Add throw execption
+        }
+    }
 }

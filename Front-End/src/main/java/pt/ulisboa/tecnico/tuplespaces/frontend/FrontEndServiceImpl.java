@@ -13,9 +13,11 @@ import pt.ulisboa.tecnico.tuplespaces.frontend.grpc.FrontEndService;
 
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.PutResponseObserver;
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.ReadResponseObserver;
+import pt.ulisboa.tecnico.tuplespaces.frontend.observers.TakeResponseObserver;
 
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.ReadResponseCollector;
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.PutResponseCollector;
+import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.TakeResponseCollector;
 
 import java.util.concurrent.CountDownLatch;
 
@@ -24,7 +26,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     
     private final FrontEndService frontEndService;
     private final boolean debug_mode;
-
+    public Integer teste = 0;
     public FrontEndServiceImpl(FrontEndService frontEndService, boolean debug_mode) {
         this.frontEndService = frontEndService;
         this.debug_mode = debug_mode;
@@ -43,9 +45,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         
         try {
 
-            // Initializes the latch and response collector in every iteration 
-            // because a latch cannot be reused. If the await() times out, the 
-            // loop restarts and both need to be reinitialized to handle new requests.
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
             PutResponseCollector responseCollector = new PutResponseCollector(latch);
 
@@ -80,9 +79,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
         try {
 
-            // Initializes the latch and response collector in every iteration 
-            // because a latch cannot be reused. If the await() times out, the 
-            // loop restarts and both need to be reinitialized to handle new requests.
             CountDownLatch latch = new CountDownLatch(1);
             ReadResponseCollector responseCollector = new ReadResponseCollector(latch);
             
@@ -114,18 +110,44 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     public void takeFrontEnd(ClientFrontEndOuterClass.TakeFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.TakeFrontEndResponse> responseObserver) {
         debug("(TAKE request) " + request.getSearchPattern());
         
-    //     try {
-    //         TupleSpacesOuterClass.TakeResponse response = frontEndService.getBlockingStub().take(request);
 
-    //         // Use responseObserver to send a single response back
-    //         responseObserver.onNext(response);
+        // ONLY FOR TESTING WHILE WE DONT RECEIVE CLIENT_ID
+        this.teste += 1;
+        Integer teste2;
 
-    //         // When you are done, you must call onCompleted
-    //         responseObserver.onCompleted();
-    //     } catch (StatusRuntimeException e) {
-    //         debug("(TAKE request) StatusRunTimeException exception caught. Sent to Client.");
-    //         responseObserver.onError(e);
-    //     }
+        if(teste == 1) teste2 = 1;
+        else teste2 = 2;
+
+        frontEndService.enterCriticalSection(teste2);
+
+        try {
+
+            CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
+            TakeResponseCollector responseCollector = new TakeResponseCollector(latch);
+
+            for (int i = 0; i < frontEndService.getStubs().size(); i++) {
+                ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
+                stub.takeServer(ServerFrontEndOuterClass.TakeServerRequest.newBuilder().setSearchPattern(request.getSearchPattern()).build(), new TakeResponseObserver(responseCollector));
+            }
+
+            try {
+                latch.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt(); // Restore the interrupt status
+                System.err.println("Thread was interrupted while waiting: " + e.getMessage());
+                responseObserver.onError(e);
+                return;
+            }
+
+            responseObserver.onNext(ClientFrontEndOuterClass.TakeFrontEndResponse.newBuilder().setResult(responseCollector.getCollectedResponse().getResult()).build());
+            responseObserver.onCompleted();
+
+        } catch (StatusRuntimeException e) {
+            debug("(PUT request) StatusRunTimeException exception caught. Sent to Client.");
+            responseObserver.onError(e);
+        }
+
+        frontEndService.exitCriticalSection(teste2);
     }
 }
 
