@@ -1,0 +1,29 @@
+syntax = "proto3";
+package pt.ulisboa.tecnico.tuplespaces.centralized.contract;
+
+
+message PutFrontEndRequest {
+  string newTuple = 1;
+}
+message PutFrontEndResponse {
+}
+
+message ReadFrontEndRequest {
+  string searchPattern = 1;
+}
+message ReadFrontEndResponse {
+  string result = 1;
+}
+
+message TakeFrontEndRequest {
+  string searchPattern = 1;
+}
+message TakeFrontEndResponse {
+  string result = 1;
+}
+
+service ClientFrontEnd {
+  rpc putFrontEnd(PutFrontEndRequest) returns (PutFrontEndResponse);
+  rpc readFrontEnd(ReadFrontEndRequest) returns (ReadFrontEndResponse);
+  rpc takeFrontEnd(TakeFrontEndRequest) returns (TakeFrontEndResponse);
+}

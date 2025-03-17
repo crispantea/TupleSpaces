@@ -1,0 +1,44 @@
+syntax = "proto3";
+package pt.ulisboa.tecnico.tuplespaces.centralized.contract;
+
+
+message enterCSRequest {
+  int32 clientId = 1;
+}
+message enterCSResponse {
+}
+
+message exitCSRequest {
+  int32 clientId = 1;
+}
+message exitCSResponse {
+}
+
+message PutServerRequest {
+  string newTuple = 1;
+}
+message PutServerResponse {
+}
+
+message ReadServerRequest {
+  string searchPattern = 1;
+}
+message ReadServerResponse {
+  string result = 1;
+}
+
+message TakeServerRequest {
+  string searchPattern = 1;
+}
+message TakeServerResponse {
+  string result = 1;
+}
+
+
+service ServerFrontEnd {
+  rpc enterCS(enterCSRequest) returns (enterCSResponse);
+  rpc exitCS(exitCSRequest) returns (exitCSResponse);
+  rpc putServer(PutServerRequest) returns (PutServerResponse);
+  rpc readServer(ReadServerRequest) returns (ReadServerResponse);
+  rpc takeServer(TakeServerRequest) returns (TakeServerResponse);
+}

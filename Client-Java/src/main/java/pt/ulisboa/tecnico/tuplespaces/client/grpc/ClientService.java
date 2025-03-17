@@ -2,20 +2,20 @@ package pt.ulisboa.tecnico.tuplespaces.client.grpc;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
-import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesGrpc;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ClientFrontEndGrpc;
 
 public class ClientService {
     private final ManagedChannel channel;
-    private final TupleSpacesGrpc.TupleSpacesBlockingStub blockingStub;
+    private final ClientFrontEndGrpc.ClientFrontEndBlockingStub blockingStub;
 
     public ClientService(String host_port, int client_id) {
         this.channel = ManagedChannelBuilder.forTarget(host_port).usePlaintext().build();
-        this.blockingStub = TupleSpacesGrpc.newBlockingStub(channel);
+        this.blockingStub = ClientFrontEndGrpc.newBlockingStub(channel);
     }
 
     
     // Getter method to retrieve the stub for making gRPC requests
-    public TupleSpacesGrpc.TupleSpacesBlockingStub getBlockingStub() {
+    public ClientFrontEndGrpc.ClientFrontEndBlockingStub getBlockingStub() {
         return blockingStub;
     }
 

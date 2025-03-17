@@ -6,11 +6,11 @@ import static io.grpc.Status.INVALID_ARGUMENT;
 import static io.grpc.Status.CANCELLED;
 
 import io.grpc.stub.StreamObserver;
-import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesGrpc;
-import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndGrpc;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterClass;
 import pt.ulisboa.tecnico.tuplespaces.server.domain.ServerState;
 
-public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
+public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase {
 
     private final boolean debug_mode;
     private static final String BGN_TUPLE = "<";
@@ -35,7 +35,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     private ServerState state = new ServerState();
 
     @Override
-    public void put(TupleSpacesOuterClass.PutRequest request, StreamObserver<TupleSpacesOuterClass.PutResponse> responseObserver) {
+    public void putServer(ServerFrontEndOuterClass.PutServerRequest request, StreamObserver<ServerFrontEndOuterClass.PutServerResponse> responseObserver) {    
         debug("(PUT request) " + request.getNewTuple());
 
         if(!inputIsValid(request.getNewTuple())) {
@@ -49,7 +49,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
         state.put(request.getNewTuple());
         
         // Create response to send
-        TupleSpacesOuterClass.PutResponse response = TupleSpacesOuterClass.PutResponse.newBuilder().build();
+        ServerFrontEndOuterClass.PutServerResponse response = ServerFrontEndOuterClass.PutServerResponse.newBuilder().build();
 
         // Use responseObserver to send a single response back
 		responseObserver.onNext(response);
@@ -60,7 +60,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
 
     @Override
-    public void read(TupleSpacesOuterClass.ReadRequest request, StreamObserver<TupleSpacesOuterClass.ReadResponse> responseObserver) {
+    public void readServer(ServerFrontEndOuterClass.ReadServerRequest request, StreamObserver<ServerFrontEndOuterClass.ReadServerResponse> responseObserver) {
         debug("(READ request) " + request.getSearchPattern());
         
         if(!inputIsValid(request.getSearchPattern())) {
@@ -75,7 +75,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
             String res = state.read(request.getSearchPattern());
             
             // Create response to send
-            TupleSpacesOuterClass.ReadResponse response = TupleSpacesOuterClass.ReadResponse.newBuilder().setResult(res).build();
+            ServerFrontEndOuterClass.ReadServerResponse response = ServerFrontEndOuterClass.ReadServerResponse.newBuilder().setResult(res).build();
 
             // Use responseObserver to send a single response back
             responseObserver.onNext(response);
@@ -91,7 +91,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
 
 
     @Override
-    public void take(TupleSpacesOuterClass.TakeRequest request, StreamObserver<TupleSpacesOuterClass.TakeResponse> responseObserver) {
+    public void takeServer(ServerFrontEndOuterClass.TakeServerRequest request, StreamObserver<ServerFrontEndOuterClass.TakeServerResponse> responseObserver) {
         debug("(TAKE request) " + request.getSearchPattern());
         
         if(!inputIsValid(request.getSearchPattern())) {
@@ -106,7 +106,7 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
             String res = state.take(request.getSearchPattern());
             
             // Create response to send
-            TupleSpacesOuterClass.TakeResponse response = TupleSpacesOuterClass.TakeResponse.newBuilder().setResult(res).build();
+            ServerFrontEndOuterClass.TakeServerResponse response = ServerFrontEndOuterClass.TakeServerResponse.newBuilder().setResult(res).build();
    
             // Use responseObserver to send a single response back
             responseObserver.onNext(response);
@@ -121,29 +121,29 @@ public class ServerServiceImpl extends TupleSpacesGrpc.TupleSpacesImplBase {
     }
 
 
-    @Override
-    public void getTupleSpacesState(TupleSpacesOuterClass.getTupleSpacesStateRequest request, StreamObserver<TupleSpacesOuterClass.getTupleSpacesStateResponse> responseObserver) {
-        debug("(getTupleSpacesState request)");
+    // @Override
+    // public void getTupleSpacesState(TupleSpacesOuterClass.getTupleSpacesStateRequest request, StreamObserver<TupleSpacesOuterClass.getTupleSpacesStateResponse> responseObserver) {
+    //     debug("(getTupleSpacesState request)");
         
-        // Put the requested tuple
-        List<String> res = state.getTupleSpacesState();
+    //     // Put the requested tuple
+    //     List<String> res = state.getTupleSpacesState();
         
-        // Create response builder
-        TupleSpacesOuterClass.getTupleSpacesStateResponse.Builder response_builder = TupleSpacesOuterClass.getTupleSpacesStateResponse.newBuilder();
+    //     // Create response builder
+    //     TupleSpacesOuterClass.getTupleSpacesStateResponse.Builder response_builder = TupleSpacesOuterClass.getTupleSpacesStateResponse.newBuilder();
         
-        // Populate response builder
-        for (String tuple : res) {
-            response_builder.addTuple(tuple);  // Use addTuple instead of setTuple
-        }
+    //     // Populate response builder
+    //     for (String tuple : res) {
+    //         response_builder.addTuple(tuple);  // Use addTuple instead of setTuple
+    //     }
 
-        // Create response to send
-        TupleSpacesOuterClass.getTupleSpacesStateResponse response = response_builder.build();
+    //     // Create response to send
+    //     TupleSpacesOuterClass.getTupleSpacesStateResponse response = response_builder.build();
 
-        // Use responseObserver to send a single response back
-		responseObserver.onNext(response);
+    //     // Use responseObserver to send a single response back
+	// 	responseObserver.onNext(response);
 
-		// When you are done, you must call onCompleted
-		responseObserver.onCompleted();
-    }
+	// 	// When you are done, you must call onCompleted
+	// 	responseObserver.onCompleted();
+    // }
     
 }
