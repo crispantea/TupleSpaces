@@ -27,7 +27,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     
     private final FrontEndService frontEndService;
     private final boolean debug_mode;
-    public Integer teste = 0;
 
     public FrontEndServiceImpl(FrontEndService frontEndService, boolean debug_mode) {
         this.frontEndService = frontEndService;
@@ -39,6 +38,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             System.err.println("[DEBUG] " + message);
         }
     }
+
 
     @Override
     public void putFrontEnd(ClientFrontEndOuterClass.PutFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.PutFrontEndResponse> responseObserver) {
@@ -77,6 +77,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             responseObserver.onError(e);
         }
     }
+
 
     @Override
     public void readFrontEnd(ClientFrontEndOuterClass.ReadFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.ReadFrontEndResponse> responseObserver) {
@@ -118,15 +119,14 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
     @Override
     public void takeFrontEnd(ClientFrontEndOuterClass.TakeFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.TakeFrontEndResponse> responseObserver) {
-        // ONLY FOR TESTING WHILE WE DONT RECEIVE CLIENT_ID
-        this.teste += 1;
-        Integer teste2;
+        debug("(TAKE request) " + request.getSearchPattern());
 
-        if(teste == 1) teste2 = 1;
-        else teste2 = 2;
+        // Get client id
+        int clientId = request.getClientId();
+        debug("Client ID: " + clientId);
 
         try {
-            frontEndService.enterCriticalSection(teste2);
+            frontEndService.enterCriticalSection(clientId);
         } catch (InterruptedException e) {
             // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
             Thread.currentThread().interrupt();
@@ -134,7 +134,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             responseObserver.onError(e);
         }
         debug("(CRITICAL SECTION) Client entered the critical section");
-        debug("(TAKE request) " + request.getSearchPattern());
+
         try {
             // Latch with size "frontEndService.getStubs().size()" to wait for all the responses
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
@@ -168,7 +168,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         }
 
         try {
-            frontEndService.exitCriticalSection(teste2);
+            frontEndService.exitCriticalSection(clientId);
         } catch (InterruptedException e) {
             // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
             Thread.currentThread().interrupt();
@@ -177,6 +177,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         }
         debug("(CRITICAL SECTION) Client left the critical section.");
     }
+
 
     @Override
     public void getFrontEnd(ClientFrontEndOuterClass.GetFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.GetFrontEndResponse> responseObserver) {

@@ -16,7 +16,8 @@ message ReadFrontEndResponse {
 }
 
 message TakeFrontEndRequest {
-  string searchPattern = 1;
+  int32 clientId = 1;
+  string searchPattern = 2;
 }
 message TakeFrontEndResponse {
   string result = 1;

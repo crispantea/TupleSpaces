@@ -140,7 +140,10 @@ public class CommandProcessor {
         String tuple = split[1];
         String delays = getDelays(split);
         
-        TakeFrontEndRequest request = TakeFrontEndRequest.newBuilder().setSearchPattern(tuple).build();
+        TakeFrontEndRequest request = TakeFrontEndRequest.newBuilder()
+                                                         .setClientId(clientService.getClientId())
+                                                         .setSearchPattern(tuple)
+                                                         .build();
 
         // execute command
         try {

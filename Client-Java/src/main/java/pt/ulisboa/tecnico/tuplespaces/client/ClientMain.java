@@ -15,8 +15,10 @@ public class ClientMain {
             return;
         }
 
-        // get the host and the port of the server or front-end
+        // Get the host and the port of the server or front-end
         final String host_port = args[0];
+
+        // Get the client id
         final int client_id = Integer.parseInt(args[1]);
         
         boolean debug_mode = false;
