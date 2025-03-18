@@ -37,12 +37,14 @@ public class ServerState {
     }
   }
 
-  private String getMatchingTuple(String pattern) throws InterruptedException {
+  private String getMatchingTuple(String pattern, boolean acceptRegex) throws InterruptedException {
     int index = getShardIndex(pattern);
     synchronized (this.tupleSpaceLocks.get(index)) {
       while (true) {
         for (String tuple : this.tupleSpace.get(index)) {
-          if (tuple.matches(pattern)) {
+          System.out.println("TUPLE: " + tuple + "%nPATTERN: " + pattern + "%nRESULT: " + tuple.matches(pattern));
+          if ((acceptRegex && tuple.matches(pattern)) ||
+              (!acceptRegex && tuple.equals(pattern))) {
             return tuple;
           }
         }
@@ -52,13 +54,14 @@ public class ServerState {
   }
 
   public String read(String pattern) throws InterruptedException {
-    return getMatchingTuple(pattern);
+    System.out.println("READDD");
+    return getMatchingTuple(pattern, true);
   }
 
   public String take(String pattern) throws InterruptedException {
     int index = getShardIndex(pattern);
     synchronized (this.tupleSpaceLocks.get(index)) {
-      String matching_tuple = getMatchingTuple(pattern);
+      String matching_tuple = getMatchingTuple(pattern, false);
       this.tupleSpace.get(index).remove(matching_tuple);
       return matching_tuple;
     }
