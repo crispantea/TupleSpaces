@@ -1,6 +1,5 @@
 package pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors;
 
-import java.util.ArrayList;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass;
 import java.util.concurrent.CountDownLatch;
 
