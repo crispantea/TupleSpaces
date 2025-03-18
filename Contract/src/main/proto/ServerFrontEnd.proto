@@ -4,12 +4,14 @@ package pt.ulisboa.tecnico.tuplespaces.centralized.contract;
 
 message enterCSRequest {
   int32 clientId = 1;
+  string searchPattern = 2;
 }
 message enterCSResponse {
 }
 
 message exitCSRequest {
   int32 clientId = 1;
+  string searchPattern = 2;
 }
 message exitCSResponse {
 }
