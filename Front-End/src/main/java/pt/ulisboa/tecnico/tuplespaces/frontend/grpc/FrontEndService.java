@@ -10,6 +10,8 @@ import pt.ulisboa.tecnico.tuplespaces.frontend.observers.EnterCriticalSectionObs
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.CriticalSectionCollector;
 
 import java.util.concurrent.CountDownLatch;
+import io.grpc.Metadata;
+import io.grpc.stub.MetadataUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +22,8 @@ public class FrontEndService {
     private final List<ManagedChannel> channels = new ArrayList<ManagedChannel>();
     private final List<ServerFrontEndGrpc.ServerFrontEndStub> stubs = new ArrayList<ServerFrontEndGrpc.ServerFrontEndStub>();
     //private final TupleSpacesGrpc.TupleSpacesBlockingStub blockingStub;
+    private static final Metadata.Key<String> DELAY_HEADER_KEY =
+        Metadata.Key.of("request_delay_key", Metadata.ASCII_STRING_MARSHALLER);
 
     public FrontEndService(List<String> servers) {
         for (String host_port : servers) {
@@ -38,6 +42,12 @@ public class FrontEndService {
     //public List<TupleSpacesGrpc.TupleSpacesBlockingStub> getBlockingStubs() {
     //    return this.blockingStubs;
     //}
+
+    public ServerFrontEndGrpc.ServerFrontEndStub getStubWithHeaderInterceptor(String delay, ServerFrontEndGrpc.ServerFrontEndStub stub) {
+        Metadata metadata = new Metadata();
+        metadata.put(DELAY_HEADER_KEY, delay);
+        return stub.withInterceptors(MetadataUtils.newAttachHeadersInterceptor(metadata));
+    }
 
     // Method to properly shut down the gRPC channels when no longer needed
     public void shutdown() {

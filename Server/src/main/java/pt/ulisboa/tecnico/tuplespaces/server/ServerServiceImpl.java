@@ -10,6 +10,7 @@ import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndGrpc;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterClass;
 import pt.ulisboa.tecnico.tuplespaces.server.domain.ServerState;
 
+import pt.ulisboa.tecnico.tuplespaces.server.grpc.HeaderServerInterceptor;
 public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase {
 
     private final boolean debug_mode;
@@ -30,6 +31,11 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         return  input.substring(0,1).equals(BGN_TUPLE) && input.endsWith(END_TUPLE) && !input.contains(" ");
     }
 
+    private void applyMetadataDelay(Integer delay) throws InterruptedException {
+        if(delay > 0) debug("Delay operation with " + delay + " seconds.");
+        Thread.sleep(delay * 1000);
+    }
+    
 
     /* Server State initialization */
     private ServerState state = new ServerState();
@@ -41,8 +47,35 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         if(!inputIsValid(request.getNewTuple())) {
             debug("(PUT request) Invalid Input! RuntimeException exception sent to FrontEnd.");
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
-                "Invalid input! The correct usage is : put <element[,more_elements]>").asRuntimeException());
+                "Invalid input! The correct usage is : put <element[,more_elements]> [delay_1 delay_2 delay_3]").asRuntimeException());
             return;
+        }
+
+        String headerValue = HeaderServerInterceptor.getContextKey().get();
+
+        if(headerValue != null) {
+
+            Integer delay;
+
+            try {
+                delay = Integer.parseInt(headerValue);
+            } catch (NumberFormatException e) {
+                //Thread.currentThread().interrupt();
+                debug("(PUT request) Could not convert [delay] to Integer! NumberFormatException exception caught. Sent to FrontEnd.");
+                responseObserver.onError(CANCELLED.withDescription("Invalid Metadata Header! Delay must be an number.")
+                    .asRuntimeException());
+                return;
+            }
+
+            try {
+                applyMetadataDelay(delay);
+            } catch (InterruptedException e1) {
+                debug("(PUT request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
+                    responseObserver.onError(INVALID_ARGUMENT.withDescription(
+                "The operation was cancelled by the client. Please try again later.").asRuntimeException());
+                return;
+            }
+                
         }
         
         // Put the requested tuple
@@ -66,8 +99,35 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         if(!inputIsValid(request.getSearchPattern())) {
             debug("(READ request) Invalid Input! RuntimeException exception sent to FrontEnd.");
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
-                "Invalid input! The correct usage is : read <element[,more_elements]>").asRuntimeException());
+                "Invalid input! The correct usage is : read <element[,more_elements]> [delay_1 delay_2 delay_3]").asRuntimeException());
             return;
+        }
+
+        String headerValue = HeaderServerInterceptor.getContextKey().get();
+
+        if(headerValue != null) {
+
+            Integer delay;
+
+            try {
+                delay = Integer.parseInt(headerValue);
+            } catch (NumberFormatException e) {
+                //Thread.currentThread().interrupt();
+                debug("(READ request) Could not convert [delay] to Integer! NumberFormatException exception caught. Sent to FrontEnd.");
+                responseObserver.onError(CANCELLED.withDescription("Invalid Metadata Header! Delay must be an number.")
+                    .asRuntimeException());
+                return;
+            }
+
+            try {
+                applyMetadataDelay(delay);
+            } catch (InterruptedException e1) {
+                debug("(READ request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
+                    responseObserver.onError(INVALID_ARGUMENT.withDescription(
+                "The operation was cancelled by the client. Please try again later.").asRuntimeException());
+                return;
+            }
+                
         }
 
         try {
@@ -97,9 +157,37 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         if(!inputIsValid(request.getSearchPattern())) {
             debug("(TAKE request) Invalid Input! RuntimeException exception sent to FrontEnd.");
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
-                "Invalid input! The correct usage is : take <element[,more_elements]>").asRuntimeException());
+                "Invalid input! The correct usage is : take <element[,more_elements]> [delay_1 delay_2 delay_3]").asRuntimeException());
             return;
         }
+
+        String headerValue = HeaderServerInterceptor.getContextKey().get();
+
+        if(headerValue != null) {
+
+            Integer delay;
+
+            try {
+                delay = Integer.parseInt(headerValue);
+            } catch (NumberFormatException e) {
+                //Thread.currentThread().interrupt();
+                debug("(TAKE request) Could not convert [delay] to Integer! NumberFormatException exception caught. Sent to FrontEnd.");
+                responseObserver.onError(CANCELLED.withDescription("Invalid Metadata Header! Delay must be an number.")
+                    .asRuntimeException());
+                return;
+            }
+
+            try {
+                applyMetadataDelay(delay);
+            } catch (InterruptedException e1) {
+                debug("(TAKE request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
+                    responseObserver.onError(INVALID_ARGUMENT.withDescription(
+                "The operation was cancelled by the client. Please try again later.").asRuntimeException());
+                return;
+            }
+                
+        }
+
 
         try {
             // Put the requested tuple

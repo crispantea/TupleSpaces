@@ -11,6 +11,7 @@ import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterCl
 
 import pt.ulisboa.tecnico.tuplespaces.frontend.grpc.FrontEndService;
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.GetResponseObserver;
+import pt.ulisboa.tecnico.tuplespaces.frontend.grpc.HeaderFrontEndInterceptor;
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.PutResponseObserver;
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.ReadResponseObserver;
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.TakeResponseObserver;
@@ -49,10 +50,14 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
             PutResponseCollector responseCollector = new PutResponseCollector(latch);
+            String[] headerValueDelays = HeaderFrontEndInterceptor.getContextKey().get().split(",");
 
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
-                stub.putServer(ServerFrontEndOuterClass.PutServerRequest.newBuilder().setNewTuple(request.getNewTuple()).build(), new PutResponseObserver(responseCollector));
+                frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
+                    .putServer(ServerFrontEndOuterClass.PutServerRequest
+                    .newBuilder()
+                    .setNewTuple(request.getNewTuple()).build(), new PutResponseObserver(responseCollector));
             }
 
             try {
@@ -83,10 +88,13 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
             CountDownLatch latch = new CountDownLatch(1);
             ReadResponseCollector responseCollector = new ReadResponseCollector(latch);
-            
+            String[] headerValueDelays = HeaderFrontEndInterceptor.getContextKey().get().split(",");
+
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
-                stub.readServer(ServerFrontEndOuterClass.ReadServerRequest.newBuilder().setSearchPattern(request.getSearchPattern()).build(), new ReadResponseObserver(responseCollector));
+                frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
+                    .readServer(ServerFrontEndOuterClass.ReadServerRequest.newBuilder()
+                    .setSearchPattern(request.getSearchPattern()).build(), new ReadResponseObserver(responseCollector));
             }
 
             try {
@@ -126,10 +134,13 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
             TakeResponseCollector responseCollector = new TakeResponseCollector(latch);
+            String[] headerValueDelays = HeaderFrontEndInterceptor.getContextKey().get().split(",");
 
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
-                stub.takeServer(ServerFrontEndOuterClass.TakeServerRequest.newBuilder().setSearchPattern(request.getSearchPattern()).build(), new TakeResponseObserver(responseCollector));
+                frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
+                    .takeServer(ServerFrontEndOuterClass.TakeServerRequest.newBuilder()
+                    .setSearchPattern(request.getSearchPattern()).build(), new TakeResponseObserver(responseCollector));
             }
 
             try {
@@ -155,7 +166,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     @Override
     public void getFrontEnd(ClientFrontEndOuterClass.GetFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.GetFrontEndResponse> responseObserver) {
         debug("(getTupleSpacesState request)");
-            
+
         GetResponseCollector responseCollector = null;
 
         try {
@@ -165,7 +176,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             for (ServerFrontEndGrpc.ServerFrontEndStub stub : frontEndService.getStubs()) {
                 // Create request to send to server (based on the received from client)
                 ServerFrontEndOuterClass.GetServerRequest requestServer = ServerFrontEndOuterClass.GetServerRequest.newBuilder().build();
-                
+
                 // Create observer to send to server
                 GetResponseObserver observer = new GetResponseObserver(responseCollector);
 
@@ -184,7 +195,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
             debug("COLLECTOR: " + responseCollector.getCollectedResponse().getTupleList());
 
-            
+
             responseObserver.onNext(ClientFrontEndOuterClass.GetFrontEndResponse.newBuilder().addAllTuple(responseCollector.getCollectedResponse().getTupleList()).build());
             responseObserver.onCompleted();
 

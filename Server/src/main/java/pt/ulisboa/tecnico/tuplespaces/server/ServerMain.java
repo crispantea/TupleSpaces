@@ -3,6 +3,8 @@ package pt.ulisboa.tecnico.tuplespaces.server;
 import io.grpc.BindableService;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
+import io.grpc.ServerInterceptors;
+import pt.ulisboa.tecnico.tuplespaces.server.grpc.HeaderServerInterceptor;
 
 public class ServerMain {
 
@@ -41,7 +43,11 @@ public class ServerMain {
         final BindableService impl = new ServerServiceImpl(debug_mode);
 
         // Create a new server to listen on port.
-        Server server = ServerBuilder.forPort(port).addService(impl).build();
+        Server server = ServerBuilder
+            .forPort(port)
+            .addService(ServerInterceptors.intercept(impl, new HeaderServerInterceptor()))
+            .build();
+
 
         // Start the server.
         try {

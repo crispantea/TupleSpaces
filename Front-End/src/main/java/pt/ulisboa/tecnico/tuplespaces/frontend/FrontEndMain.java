@@ -1,6 +1,7 @@
 package pt.ulisboa.tecnico.tuplespaces.frontend;
 
 import pt.ulisboa.tecnico.tuplespaces.frontend.grpc.FrontEndService;
+import pt.ulisboa.tecnico.tuplespaces.frontend.grpc.HeaderFrontEndInterceptor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,6 +9,7 @@ import java.util.List;
 import io.grpc.BindableService;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
+import io.grpc.ServerInterceptors;
 
 public class FrontEndMain {
 
@@ -68,7 +70,8 @@ public class FrontEndMain {
         final BindableService impl = new FrontEndServiceImpl(frontEndService, debug_mode);
 
         // Create a new front-end server to listen on port.
-        Server frontEndServer = ServerBuilder.forPort(remote_port).addService(impl).build();
+        Server frontEndServer = ServerBuilder.forPort(remote_port).addService(ServerInterceptors.intercept(impl, new HeaderFrontEndInterceptor())).build();
+
 
         try {
             frontEndServer.start();
