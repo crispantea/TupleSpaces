@@ -12,7 +12,7 @@ public class ServerMain {
     private static int port;
 
     public static void main(String[] args) {
-        // Print received arguments.
+        
         System.out.printf("Received %d arguments%n", args.length);
         for (int i = 0; i < args.length; i++) {
             System.out.printf("arg[%d] = %s%n", i, args[i]);
