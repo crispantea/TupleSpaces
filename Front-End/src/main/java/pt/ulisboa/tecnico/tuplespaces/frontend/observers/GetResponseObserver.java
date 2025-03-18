@@ -25,7 +25,5 @@ public class GetResponseObserver implements StreamObserver<ServerFrontEndOuterCl
     }
 
     @Override
-    public void onCompleted() {
-        System.out.println("Request completed.");
-    }
+    public void onCompleted() {}
 }

@@ -19,9 +19,8 @@ import java.util.List;
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.ExitCriticalSectionObserver;
 
 public class FrontEndService {
-    private final List<ManagedChannel> channels = new ArrayList<ManagedChannel>();
-    private final List<ServerFrontEndGrpc.ServerFrontEndStub> stubs = new ArrayList<ServerFrontEndGrpc.ServerFrontEndStub>();
-    //private final TupleSpacesGrpc.TupleSpacesBlockingStub blockingStub;
+    private final List<ManagedChannel> channels = new ArrayList<>();
+    private final List<ServerFrontEndGrpc.ServerFrontEndStub> stubs = new ArrayList<>();
     private static final Metadata.Key<String> DELAY_HEADER_KEY =
         Metadata.Key.of("request_delay_key", Metadata.ASCII_STRING_MARSHALLER);
 
@@ -32,17 +31,12 @@ public class FrontEndService {
         }
     }
 
-    
     // Getter method to retrieve the stubs for making gRPC requests
     public List<ServerFrontEndGrpc.ServerFrontEndStub> getStubs() {
         return this.stubs;
     }
 
-    // Getter method to retrieve the blocking stubs for making gRPC requests
-    //public List<TupleSpacesGrpc.TupleSpacesBlockingStub> getBlockingStubs() {
-    //    return this.blockingStubs;
-    //}
-
+    // Getter method to retrive a specific stub with the header interceptor with the delay
     public ServerFrontEndGrpc.ServerFrontEndStub getStubWithHeaderInterceptor(String delay, ServerFrontEndGrpc.ServerFrontEndStub stub) {
         Metadata metadata = new Metadata();
         metadata.put(DELAY_HEADER_KEY, delay);
@@ -56,8 +50,8 @@ public class FrontEndService {
         }
     }
 
-
-    public void enterCriticalSection(Integer client_id) {
+    // Function to send the request do enter the critical section
+    public void enterCriticalSection(Integer client_id) throws InterruptedException {
         int[] voterSet = {client_id % 3, (client_id + 1) % 3};
         CountDownLatch latch = new CountDownLatch(voterSet.length);
 
@@ -65,16 +59,11 @@ public class FrontEndService {
             this.getStubs().get(server).enterCS(ServerFrontEndOuterClass.enterCSRequest.newBuilder().setClientId(client_id).build(), new EnterCriticalSectionObserver(new CriticalSectionCollector(latch)));
         }
 
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt(); // Restore the interrupt status
-            System.err.println("Thread was interrupted while waiting: " + e.getMessage());
-            // Add throw execption
-        }
+        latch.await();
     }
 
-    public void exitCriticalSection(Integer client_id) {
+    // Function to notify that the client has left the critical section
+    public void exitCriticalSection(Integer client_id) throws InterruptedException {
         int[] voterSet = {client_id % 3, (client_id + 1) % 3};
         CountDownLatch latch = new CountDownLatch(voterSet.length);
 
@@ -82,12 +71,6 @@ public class FrontEndService {
             this.getStubs().get(server).exitCS(ServerFrontEndOuterClass.exitCSRequest.newBuilder().setClientId(client_id).build(), new ExitCriticalSectionObserver(new CriticalSectionCollector(latch)));
         }
 
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt(); // Restore the interrupt status
-            System.err.println("Thread was interrupted while waiting: " + e.getMessage());
-            // Add throw execption
-        }
+        latch.await();
     }
 }

@@ -20,12 +20,16 @@ public class TakeResponseObserver implements StreamObserver<ServerFrontEndOuterC
 
     @Override
     public void onError(Throwable t) {
+        // When we cancel the take in the client the frontend receives this error.
+        // As it's supposed to happen, we don't print it.
+        if (t.getMessage().equals("CANCELLED: io.grpc.Context was cancelled without error")) {
+            return;
+        }
+        
         System.err.println("Error while processing request: " + t.getMessage());
-        t.printStackTrace();  // Se você precisar imprimir a stack trace do erro
+        t.printStackTrace();
     }
 
     @Override
-    public void onCompleted() {
-        System.out.println("Request completed.");
-    }
+    public void onCompleted() {}
 }

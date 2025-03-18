@@ -32,7 +32,5 @@ public class ReadResponseObserver implements StreamObserver<ServerFrontEndOuterC
     }
 
     @Override
-    public void onCompleted() {
-        System.out.println("Request completed.");
-    }
+    public void onCompleted() {}
 }

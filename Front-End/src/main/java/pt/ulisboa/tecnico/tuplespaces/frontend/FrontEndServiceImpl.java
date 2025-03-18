@@ -118,9 +118,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
     @Override
     public void takeFrontEnd(ClientFrontEndOuterClass.TakeFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.TakeFrontEndResponse> responseObserver) {
-        debug("(TAKE request) " + request.getSearchPattern());
-        
-
         // ONLY FOR TESTING WHILE WE DONT RECEIVE CLIENT_ID
         this.teste += 1;
         Integer teste2;
@@ -128,9 +125,16 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         if(teste == 1) teste2 = 1;
         else teste2 = 2;
 
-        frontEndService.enterCriticalSection(teste2);
+        try {
+            frontEndService.enterCriticalSection(teste2);
+        } catch (InterruptedException e) {
+            // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
+            Thread.currentThread().interrupt();
+            debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
+            responseObserver.onError(e);
+        }
         debug("(CRITICAL SECTION) Client entered the critical section");
-
+        debug("(TAKE request) " + request.getSearchPattern());
         try {
             // Latch with size "frontEndService.getStubs().size()" to wait for all the responses
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
@@ -163,7 +167,14 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             return;
         }
 
-        frontEndService.exitCriticalSection(teste2);
+        try {
+            frontEndService.exitCriticalSection(teste2);
+        } catch (InterruptedException e) {
+            // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
+            Thread.currentThread().interrupt();
+            debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
+            responseObserver.onError(e);
+        }
         debug("(CRITICAL SECTION) Client left the critical section.");
     }
 
@@ -193,7 +204,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                 return;
             }
 
-            responseObserver.onNext(ClientFrontEndOuterClass.GetFrontEndResponse.newBuilder().addAllTuple(responseCollector.getCollectedResponse().getTupleList()).build());
+            responseObserver.onNext(ClientFrontEndOuterClass.GetFrontEndResponse.newBuilder().addAllTuple(responseCollector.getCollectedResponse()).build());
             responseObserver.onCompleted();
 
         } catch (StatusRuntimeException e) {

@@ -21,11 +21,9 @@ public class EnterCriticalSectionObserver implements StreamObserver<ServerFrontE
     @Override
     public void onError(Throwable t) {
         System.err.println("Erro ao processar a requisição: " + t.getMessage());
-        t.printStackTrace();  // Se você precisar imprimir a stack trace do erro
+        t.printStackTrace();
     }
 
     @Override
-    public void onCompleted() {
-        System.out.println("A requisição foi completada.");
-    }
+    public void onCompleted() {}
 }

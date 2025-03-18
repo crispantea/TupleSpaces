@@ -34,5 +34,4 @@ public class HeaderFrontEndInterceptor implements ServerInterceptor {
     public static Context.Key<String> getContextKey() {
         return HEADER_VALUE_CONTEXT_KEY;
     }
-
 }

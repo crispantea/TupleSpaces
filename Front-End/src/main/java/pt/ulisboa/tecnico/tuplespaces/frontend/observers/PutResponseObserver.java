@@ -21,11 +21,9 @@ public class PutResponseObserver implements StreamObserver<ServerFrontEndOuterCl
     @Override
     public void onError(Throwable t) {
         System.err.println("Error while processing request: " + t.getMessage());
-        t.printStackTrace();  // Se você precisar imprimir a stack trace do erro
+        t.printStackTrace();
     }
 
     @Override
-    public void onCompleted() {
-        System.out.println("Request completed.");
-    }
+    public void onCompleted() {}
 }
