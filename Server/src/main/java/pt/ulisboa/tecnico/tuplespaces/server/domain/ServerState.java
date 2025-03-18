@@ -1,56 +1,74 @@
 package pt.ulisboa.tecnico.tuplespaces.server.domain;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class ServerState {
 
   private List<String> tuples;
+  private Queue<Integer> queue;
+  private final Object tupleLock = new Object();
+  private final Object queueLock = new Object();
 
   public ServerState() {
-    this.tuples = new ArrayList<String>();
+    this.tuples = new ArrayList<>();
+    this.queue = new LinkedList<>();
   }
 
-  public synchronized void put(String tuple) {
-    tuples.add(tuple);
-    notifyAll();
+  public void put(String tuple) {
+    synchronized (tupleLock) {
+      tuples.add(tuple);
+      tupleLock.notifyAll();
+    }
   }
 
-  private synchronized String getMatchingTuple(String pattern, boolean match_regex) throws InterruptedException  {
-    while (true) {
-      for (String tuple : this.tuples) {
-        if (match_regex && tuple.matches(pattern)) {
-          return tuple;
-        } else if (!match_regex && tuple.equals(pattern)) {
-          return tuple;
+  private String getMatchingTuple(String pattern) throws InterruptedException {
+    synchronized (tupleLock) {
+      while (true) {
+        for (String tuple : this.tuples) {
+          if (tuple.matches(pattern)) {
+            return tuple;
+          }
         }
-      }
-
-      // Block client until a matching tuple is found
-      try {
-        wait();
-      } catch (InterruptedException e) {
-        throw new InterruptedException();
+        tupleLock.wait();
       }
     }
   }
 
-
-  // There's no need for a try-catch block in the read and take functions because the 
-  //'throws' declaration is enough to propagate the exception to the calling functions.
-
-  public String read(String pattern) throws InterruptedException{
-    return getMatchingTuple(pattern, true);
+  public String read(String pattern) throws InterruptedException {
+    return getMatchingTuple(pattern);
   }
 
-  public synchronized String take(String pattern) throws InterruptedException {
-      String matching_tuple = getMatchingTuple(pattern, false);
+  public String take(String pattern) throws InterruptedException {
+    synchronized (tupleLock) {
+      String matching_tuple = getMatchingTuple(pattern);
       this.tuples.remove(matching_tuple);
       return matching_tuple;
+    }
   }
 
   public List<String> getTupleSpacesState() {
-    return this.tuples;
+    synchronized (tupleLock) {
+      return this.tuples;
+    }
+  }
+
+  public void enterCriticalSection(int clientId) throws InterruptedException {
+    synchronized (queueLock) {
+      queue.add(clientId);
+      // System.out.println("************\nAdd to Queue: " + clientId + "\n" + this.queue + "\n*******************");
+      while (!queue.isEmpty() && queue.peek() != clientId) {
+        queueLock.wait();
+      }
+    }
+  }
+
+  public void exitCriticalSection(int clientId) {
+    synchronized (queueLock) {
+      if (!queue.isEmpty() && queue.peek() == clientId) {
+        queue.poll();
+        // System.out.println("************\nRemove from Queue: " + clientId + "\n" + this.queue + "\n*******************");
+        queueLock.notifyAll();
+      }
+    }
   }
 }
-

@@ -1,24 +1,25 @@
 package pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors;
 
-import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass;
+import java.util.ArrayList;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterClass;
 import java.util.concurrent.CountDownLatch;
 
 public class ReadResponseCollector {
 
     CountDownLatch latch;
-    TupleSpacesOuterClass.ReadResponse collectedResponse;
+    ServerFrontEndOuterClass.ReadServerResponse collectedResponse;
     
 
     public ReadResponseCollector(CountDownLatch latch) {
         this.latch = latch;
     }
 
-    synchronized public void addResponse(TupleSpacesOuterClass.ReadResponse readResponse) {
+    synchronized public void addResponse(ServerFrontEndOuterClass.ReadServerResponse readResponse) {
         collectedResponse = readResponse;
         latch.countDown();
     }
 
-    synchronized public TupleSpacesOuterClass.ReadResponse getCollectedResponse() {
+    synchronized public ServerFrontEndOuterClass.ReadServerResponse getCollectedResponse() {
         return collectedResponse;
     }
 }

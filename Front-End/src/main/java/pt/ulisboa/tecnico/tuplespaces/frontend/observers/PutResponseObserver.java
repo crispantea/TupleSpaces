@@ -1,11 +1,11 @@
 package pt.ulisboa.tecnico.tuplespaces.frontend.observers;
 
 import io.grpc.stub.StreamObserver;
-import pt.ulisboa.tecnico.tuplespaces.centralized.contract.TupleSpacesOuterClass;
+import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterClass;
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.PutResponseCollector;
 
 
-public class PutResponseObserver implements StreamObserver<TupleSpacesOuterClass.PutResponse> {
+public class PutResponseObserver implements StreamObserver<ServerFrontEndOuterClass.PutServerResponse> {
     
     PutResponseCollector responseCollector;
 
@@ -14,7 +14,7 @@ public class PutResponseObserver implements StreamObserver<TupleSpacesOuterClass
     }
 
     @Override
-    public void onNext(TupleSpacesOuterClass.PutResponse value) {
+    public void onNext(ServerFrontEndOuterClass.PutServerResponse value) {
         responseCollector.addResponse();
     }
 
