@@ -34,6 +34,11 @@ message TakeServerResponse {
   string result = 1;
 }
 
+message GetServerRequest {}
+message GetServerResponse {
+  repeated string tuple = 1;
+}
+
 
 service ServerFrontEnd {
   rpc enterCS(enterCSRequest) returns (enterCSResponse);
@@ -41,4 +46,5 @@ service ServerFrontEnd {
   rpc putServer(PutServerRequest) returns (PutServerResponse);
   rpc readServer(ReadServerRequest) returns (ReadServerResponse);
   rpc takeServer(TakeServerRequest) returns (TakeServerResponse);
+  rpc getServer(GetServerRequest) returns (GetServerResponse);
 }

@@ -22,8 +22,14 @@ message TakeFrontEndResponse {
   string result = 1;
 }
 
+message GetFrontEndRequest {}
+message GetFrontEndResponse {
+  repeated string tuple = 1;
+}
+
 service ClientFrontEnd {
   rpc putFrontEnd(PutFrontEndRequest) returns (PutFrontEndResponse);
   rpc readFrontEnd(ReadFrontEndRequest) returns (ReadFrontEndResponse);
   rpc takeFrontEnd(TakeFrontEndRequest) returns (TakeFrontEndResponse);
+  rpc getFrontEnd(GetFrontEndRequest) returns (GetFrontEndResponse);
 }

@@ -21,6 +21,7 @@ import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.PutResponseCol
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.TakeResponseCollector;
 
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 
 public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBase {
@@ -152,44 +153,45 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     }
 
     @Override
-    public void getTupleSpacesState(TupleSpacesOuterClass.getTupleSpacesStateRequest request, StreamObserver<TupleSpacesOuterClass.getTupleSpacesStateResponse> responseObserver) {
+    public void getFrontEnd(ClientFrontEndOuterClass.GetFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.GetFrontEndResponse> responseObserver) {
         debug("(getTupleSpacesState request)");
             
         GetResponseCollector responseCollector = null;
-        boolean countdownReachedZero = false;
 
         try {
-            while(!countdownReachedZero) {
-                // Initializes the latch and response collector in every iteration 
-                // because a latch cannot be reused. If the await() times out, the 
-                // loop restarts and both need to be reinitialized to handle new requests.
-                CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
-                responseCollector = new GetResponseCollector(latch);
+            CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
+            responseCollector = new GetResponseCollector(latch);
 
-                for (TupleSpacesGrpc.TupleSpacesStub stub : frontEndService.getStubs()) {
-                    GetResponseObserver observer = new GetResponseObserver(responseCollector);
+            for (ServerFrontEndGrpc.ServerFrontEndStub stub : frontEndService.getStubs()) {
+                // Create request to send to server (based on the received from client)
+                ServerFrontEndOuterClass.GetServerRequest requestServer = ServerFrontEndOuterClass.GetServerRequest.newBuilder().build();
+                
+                // Create observer to send to server
+                GetResponseObserver observer = new GetResponseObserver(responseCollector);
 
-                    stub.getTupleSpacesState(request, observer);
-                }
-
-                countdownReachedZero = latch.await(TIMEOUT, TimeUnit.SECONDS);
+                // Send to server
+                stub.getServer(requestServer, observer);
             }
 
-            
-            
-            if (responseCollector != null) {
-                System.out.println("RESPONSE COLLECTOR: ");
-                System.out.println(responseCollector.getCollectedResponse().getTupleList());
-                responseObserver.onNext(responseCollector.getCollectedResponse());
-                responseObserver.onCompleted();
-            } else {
-                throw new IllegalStateException("ResponseCollector was not initialized.");
+            try {
+                latch.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt(); // Restore the interrupt status
+                System.err.println("Thread was interrupted while waiting: " + e.getMessage());
+                responseObserver.onError(e);
+                return;
             }
+
+            debug("COLLECTOR: " + responseCollector.getCollectedResponse().getTupleList());
+
+            
+            responseObserver.onNext(ClientFrontEndOuterClass.GetFrontEndResponse.newBuilder().addAllTuple(responseCollector.getCollectedResponse().getTupleList()).build());
+            responseObserver.onCompleted();
 
         } catch (StatusRuntimeException e) {
             debug("(getTupleSpacesState request) StatusRunTimeException exception caught. Sent to Client.");
             responseObserver.onError(e);
-        } catch (InterruptedException e) {}
+        }
     }
 
 }
