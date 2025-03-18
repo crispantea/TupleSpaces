@@ -23,7 +23,7 @@ public class FrontEndMain {
         // Check arguments
         if (args.length < 2) {
             System.err.println("Argument(s) missing!");
-            System.err.println("Usage: mvn exec:java -Dexec.args=<remote_port> <host:port> [-debug]");
+            System.err.println("Usage: mvn exec:java -Dexec.args=\"<remote_port> <host:port1> <host:port2> <host:port3> [-debug]\"");
             return;
         }
 
@@ -36,19 +36,19 @@ public class FrontEndMain {
                     remote_port = Integer.parseInt(args[0]);
                 } catch (Exception e) {
                     System.err.println("Wrong remote port argument! (Should be an integer)");
-                    System.err.println("Usage: mvn exec:java -Dexec.args=<remote_port> <host:port> [-debug]");
+                    System.err.println("Usage: mvn exec:java -Dexec.args=\"<remote_port> <host:port1> <host:port2> <host:port3> [-debug]\"");
                     return;
                 }
 
                 if (remote_port < 0 || remote_port > 65535) {
                     System.err.println("Wrong remote port number argument!");
-                    System.err.println("Usage: mvn exec:java -Dexec.args=<remote_port> <host:port> [-debug]");
+                    System.err.println("Usage: mvn exec:java -Dexec.args=\"<remote_port> <host:port1> <host:port2> <host:port3> [-debug]\"");
                     return;
                 }
             } else if (args[arg_i].equals("-debug")) {   // Debug option
                 if (servers.size() == 0) {
                     System.err.println("Argument(s) missing!");
-                    System.err.println("Usage: mvn exec:java -Dexec.args=<remote_port> <host:port> [-debug]");
+                    System.err.println("Usage: mvn exec:java -Dexec.args=\"<remote_port> <host:port1> <host:port2> <host:port3> [-debug]\"");
                     return;
                 } else {
                     debug_mode = true;
@@ -72,7 +72,7 @@ public class FrontEndMain {
         // Create a new front-end server to listen on port.
         Server frontEndServer = ServerBuilder.forPort(remote_port).addService(ServerInterceptors.intercept(impl, new HeaderFrontEndInterceptor())).build();
 
-
+        // Start Front-End server.
         try {
             frontEndServer.start();
         } catch (Exception e) {

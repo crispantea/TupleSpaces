@@ -15,7 +15,6 @@ public class TakeResponseCollector {
         latch.countDown();
     }
 
-
     public TakeResponseCollector(CountDownLatch latch) {
         this.latch = latch;
     }
@@ -23,5 +22,4 @@ public class TakeResponseCollector {
     synchronized public ServerFrontEndOuterClass.TakeServerResponse getCollectedResponse() {
         return collectedResponse;
     }
-
 }

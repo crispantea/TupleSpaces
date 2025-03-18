@@ -22,14 +22,13 @@ import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.PutResponseCol
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.TakeResponseCollector;
 
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-
 
 public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBase {
     
     private final FrontEndService frontEndService;
     private final boolean debug_mode;
     public Integer teste = 0;
+
     public FrontEndServiceImpl(FrontEndService frontEndService, boolean debug_mode) {
         this.frontEndService = frontEndService;
         this.debug_mode = debug_mode;
@@ -43,15 +42,15 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
     @Override
     public void putFrontEnd(ClientFrontEndOuterClass.PutFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.PutFrontEndResponse> responseObserver) {
-
         debug("(PUT request) " + request.getNewTuple());
         
         try {
-
+            // Latch with size "frontEndService.getStubs().size()" to wait for all the responses
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
             PutResponseCollector responseCollector = new PutResponseCollector(latch);
             String[] headerValueDelays = HeaderFrontEndInterceptor.getContextKey().get().split(",");
 
+            // Send the requests with the header interceptor with the delays
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
@@ -63,14 +62,14 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             try {
                 latch.await();
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt(); // Restore the interrupt status
-                System.err.println("Thread was interrupted while waiting: " + e.getMessage());
+                // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
+                Thread.currentThread().interrupt();
+                debug("(PUT request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
                 responseObserver.onError(e);
                 return;
             }
 
-            ClientFrontEndOuterClass.PutFrontEndResponse response = ClientFrontEndOuterClass.PutFrontEndResponse.newBuilder().build();
-            responseObserver.onNext(response);
+            responseObserver.onNext(ClientFrontEndOuterClass.PutFrontEndResponse.newBuilder().build());
             responseObserver.onCompleted();
 
         } catch (StatusRuntimeException e) {
@@ -81,15 +80,15 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
     @Override
     public void readFrontEnd(ClientFrontEndOuterClass.ReadFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.ReadFrontEndResponse> responseObserver) {
-        
         debug("(READ request) " + request.getSearchPattern());
 
         try {
-
+            // Latch with size "1" to wait for only one response
             CountDownLatch latch = new CountDownLatch(1);
             ReadResponseCollector responseCollector = new ReadResponseCollector(latch);
             String[] headerValueDelays = HeaderFrontEndInterceptor.getContextKey().get().split(",");
 
+            // Send the requests with the header interceptor with the delays
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
@@ -100,8 +99,9 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             try {
                 latch.await();
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt(); // Restore the interrupt status
-                System.err.println("Thread was interrupted while waiting: " + e.getMessage());
+                // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
+                Thread.currentThread().interrupt();
+                debug("(READ request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
                 responseObserver.onError(e);
                 return;
             }
@@ -129,13 +129,15 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         else teste2 = 2;
 
         frontEndService.enterCriticalSection(teste2);
+        debug("(CRITICAL SECTION) Client entered the critical section");
 
         try {
-
+            // Latch with size "frontEndService.getStubs().size()" to wait for all the responses
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
             TakeResponseCollector responseCollector = new TakeResponseCollector(latch);
             String[] headerValueDelays = HeaderFrontEndInterceptor.getContextKey().get().split(",");
 
+            // Send the requests with the header interceptor with the delays
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
@@ -146,55 +148,50 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             try {
                 latch.await();
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt(); // Restore the interrupt status
-                System.err.println("Thread was interrupted while waiting: " + e.getMessage());
+                // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
+                Thread.currentThread().interrupt();
+                debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
                 responseObserver.onError(e);
-                return;
             }
 
             responseObserver.onNext(ClientFrontEndOuterClass.TakeFrontEndResponse.newBuilder().setResult(responseCollector.getCollectedResponse().getResult()).build());
             responseObserver.onCompleted();
 
         } catch (StatusRuntimeException e) {
-            debug("(PUT request) StatusRunTimeException exception caught. Sent to Client.");
+            debug("(TAKE request) StatusRunTimeException exception caught. Sent to Client.");
             responseObserver.onError(e);
+            return;
         }
 
         frontEndService.exitCriticalSection(teste2);
+        debug("(CRITICAL SECTION) Client left the critical section.");
     }
 
     @Override
     public void getFrontEnd(ClientFrontEndOuterClass.GetFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.GetFrontEndResponse> responseObserver) {
         debug("(getTupleSpacesState request)");
 
-        GetResponseCollector responseCollector = null;
-
         try {
+            // Latch with size "frontEndService.getStubs().size()" to wait for all the responses
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
-            responseCollector = new GetResponseCollector(latch);
+            GetResponseCollector responseCollector = new GetResponseCollector(latch);
 
-            for (ServerFrontEndGrpc.ServerFrontEndStub stub : frontEndService.getStubs()) {
-                // Create request to send to server (based on the received from client)
-                ServerFrontEndOuterClass.GetServerRequest requestServer = ServerFrontEndOuterClass.GetServerRequest.newBuilder().build();
-
-                // Create observer to send to server
-                GetResponseObserver observer = new GetResponseObserver(responseCollector);
-
-                // Send to server
-                stub.getServer(requestServer, observer);
+            for (int i = 0; i < frontEndService.getStubs().size(); i++) {
+                ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
+                stub.getServer(ServerFrontEndOuterClass.GetServerRequest
+                    .newBuilder()
+                    .build(), new GetResponseObserver(responseCollector));
             }
 
             try {
                 latch.await();
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt(); // Restore the interrupt status
-                System.err.println("Thread was interrupted while waiting: " + e.getMessage());
+                // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
+                Thread.currentThread().interrupt();
+                debug("(getTupleSpacesState request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
                 responseObserver.onError(e);
                 return;
             }
-
-            debug("COLLECTOR: " + responseCollector.getCollectedResponse().getTupleList());
-
 
             responseObserver.onNext(ClientFrontEndOuterClass.GetFrontEndResponse.newBuilder().addAllTuple(responseCollector.getCollectedResponse().getTupleList()).build());
             responseObserver.onCompleted();
@@ -204,5 +201,4 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             responseObserver.onError(e);
         }
     }
-
 }

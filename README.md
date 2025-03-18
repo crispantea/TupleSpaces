@@ -85,7 +85,7 @@ mvn exec:java -Dexec.args="<port> [-debug]"
 #### Front-End
 ```s
 cd ${tuplespaces_root_directory}/Front-End
-mvn exec:java -Dexec.args="<remote_port> <host:port> [-debug]"
+mvn exec:java -Dexec.args="<remote_port> <host:port1> <host:port2> <host:port3> [-debug]"
 ```
 
 #### Java Client

@@ -80,24 +80,20 @@ public class CommandProcessor {
     }
 
     private void put(String[] split){
-
         // check if input is valid
         if (!this.inputIsValid(split)) {
             this.printUsage();
             return;
         }
         
-        // get the tuple
         String tuple = split[1];
-
-        // get the delays
         String delays = getDelays(split);
 
         PutFrontEndRequest request = PutFrontEndRequest.newBuilder().setNewTuple(tuple).build();
 
+        // execute command
         try {
             clientService.getBlockingStubWithHeaderInterceptor(delays).putFrontEnd(request);
-            //clientService.getBlockingStub().putFrontEnd(request);
             debug("PUT command sent.");
             System.out.println("OK");
         } catch (StatusRuntimeException e) {
@@ -114,16 +110,14 @@ public class CommandProcessor {
             return;
         }
         
-        // get the tuple
         String tuple = split[1];
-        // get the delays
         String delays = getDelays(split);
 
         ReadFrontEndRequest request = ReadFrontEndRequest.newBuilder().setSearchPattern(tuple).build();
 
+        // execute command
         try {
             String response = clientService.getBlockingStubWithHeaderInterceptor(delays).readFrontEnd(request).getResult();
-            //String response = clientService.getBlockingStub().readFrontEnd(request).getResult();
             debug("READ command sent.");
             debug("(READ RESPONSE) Received: " + response);
             System.out.println("OK");
@@ -143,16 +137,14 @@ public class CommandProcessor {
             return;
         }
         
-        // get the tuple
         String tuple = split[1];
-        // get the delays
         String delays = getDelays(split);
         
         TakeFrontEndRequest request = TakeFrontEndRequest.newBuilder().setSearchPattern(tuple).build();
 
+        // execute command
         try {
             String response = clientService.getBlockingStubWithHeaderInterceptor(delays).takeFrontEnd(request).getResult();
-            //String response = clientService.getBlockingStub().takeFrontEnd(request).getResult();
             debug("TAKE command sent.");
             debug("(TAKE RESPONSE) Received: " + response);
             System.out.println("OK");
@@ -168,10 +160,11 @@ public class CommandProcessor {
 
         GetFrontEndRequest request = GetFrontEndRequest.getDefaultInstance();
 
+        // execute command
         try {
             String response[] = clientService.getBlockingStub().getFrontEnd(request).getTupleList().toArray(new String[0]);
             debug("getTupleSpacesState command sent.");
-            debug("(getTupleSpacesState RESPONSE) Received: " + response);
+            debug("(getTupleSpacesState RESPONSE) Received: " + Arrays.toString(response));
             System.out.println("OK");
             System.out.println(Arrays.toString(response));
         } catch (StatusRuntimeException e) {
@@ -208,12 +201,14 @@ public class CommandProcessor {
                 "- put <element[,more_elements]> [delay_1 delay_2 delay_3]\n" +
                 "- read <element[,more_elements]> [delay_1 delay_2 delay_3]\n" +
                 "- take <element[,more_elements]> [delay_1 delay_2 delay_3]\n" +
-                "- getTupleSpacesState <server>\n" +
+                "- getTupleSpacesState\n" +
                 "- sleep <integer>\n" +
                 "- exit\n");
     }
 
     private boolean inputIsValid(String[] input){
+        // The input has a length of 2 when no delays are sent and a length of 
+        // 5 when delays are sent.
         if ((input.length != 2 && input.length != 5) 
             ||
             !input[1].substring(0,1).equals(BGN_TUPLE) 

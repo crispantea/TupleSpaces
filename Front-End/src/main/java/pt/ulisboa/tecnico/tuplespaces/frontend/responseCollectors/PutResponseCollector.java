@@ -13,5 +13,4 @@ public class PutResponseCollector {
     synchronized public void addResponse() {
         latch.countDown();
     }
-
 }

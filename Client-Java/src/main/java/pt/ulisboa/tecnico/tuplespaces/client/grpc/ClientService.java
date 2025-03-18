@@ -9,8 +9,8 @@ import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ClientFrontEndGrpc;
 public class ClientService {
     private final ManagedChannel channel;
     private final ClientFrontEndGrpc.ClientFrontEndBlockingStub blockingStub;
-        private static final Metadata.Key<String> DELAY_HEADER_KEY =
-        Metadata.Key.of("request_delay_key", Metadata.ASCII_STRING_MARSHALLER);
+    private static final Metadata.Key<String> DELAY_HEADER_KEY =
+    Metadata.Key.of("request_delay_key", Metadata.ASCII_STRING_MARSHALLER);
 
     public ClientService(String host_port, int client_id) {
         this.channel = ManagedChannelBuilder.forTarget(host_port).usePlaintext().build();
@@ -23,13 +23,12 @@ public class ClientService {
         return blockingStub;
     }
 
+    // Getter method to retrieve the stub with the header interceptor for making gRPC requests
     public ClientFrontEndGrpc.ClientFrontEndBlockingStub getBlockingStubWithHeaderInterceptor(String delays) {
         Metadata metadata = new Metadata();
         metadata.put(DELAY_HEADER_KEY, delays);
         return blockingStub.withInterceptors(MetadataUtils.newAttachHeadersInterceptor(metadata));
     }
-
-
 
     // Method to properly shut down the gRPC channel when it's no longer needed
     public void shutdown() {

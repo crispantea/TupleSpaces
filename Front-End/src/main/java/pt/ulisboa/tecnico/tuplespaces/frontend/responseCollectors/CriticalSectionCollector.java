@@ -13,5 +13,4 @@ public class CriticalSectionCollector {
     synchronized public void answer() {
         latch.countDown();
     }
-
 }
