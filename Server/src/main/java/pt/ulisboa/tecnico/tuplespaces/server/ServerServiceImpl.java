@@ -16,6 +16,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
     private final boolean debug_mode;
     private static final String BGN_TUPLE = "<";
     private static final String END_TUPLE = ">";
+    private static final Integer numPartitions = 5;
 
     public ServerServiceImpl (boolean debug_mode) {
         this.debug_mode = debug_mode;
@@ -38,7 +39,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
     
 
     /* Server State initialization */
-    private ServerState state = new ServerState();
+    private ServerState state = new ServerState(numPartitions);
 
     @Override
     public void putServer(ServerFrontEndOuterClass.PutServerRequest request, StreamObserver<ServerFrontEndOuterClass.PutServerResponse> responseObserver) {    
@@ -184,7 +185,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         debug("(EnterCriticalSection request)");
 
         try {
-            state.enterCriticalSection(request.getClientId());
+            state.enterCriticalSection(request.getClientId(), request.getSearchPattern());
         } catch (InterruptedException e) {
             debug("(EnterCriticalSection request) Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
             responseObserver.onError(CANCELLED.withDescription("The operation was cancelled by the client. Please try again later.")
@@ -200,7 +201,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
     public void exitCS(ServerFrontEndOuterClass.exitCSRequest request, StreamObserver<ServerFrontEndOuterClass.exitCSResponse> responseObserver) {
         debug("(exitCriticalSection request)");
 
-        state.exitCriticalSection(request.getClientId());
+        state.exitCriticalSection(request.getClientId(), request.getSearchPattern());
 
         responseObserver.onNext(ServerFrontEndOuterClass.exitCSResponse.newBuilder().build());
         responseObserver.onCompleted();

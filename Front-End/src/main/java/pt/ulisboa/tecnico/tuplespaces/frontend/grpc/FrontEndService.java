@@ -51,24 +51,24 @@ public class FrontEndService {
     }
 
     // Function to send the request do enter the critical section
-    public void enterCriticalSection(Integer client_id) throws InterruptedException {
+    public void enterCriticalSection(Integer client_id, String searchPattern) throws InterruptedException {
         int[] voterSet = {client_id % 3, (client_id + 1) % 3};
         CountDownLatch latch = new CountDownLatch(voterSet.length);
 
         for (int server : voterSet) {
-            this.getStubs().get(server).enterCS(ServerFrontEndOuterClass.enterCSRequest.newBuilder().setClientId(client_id).build(), new EnterCriticalSectionObserver(new CriticalSectionCollector(latch)));
+            this.getStubs().get(server).enterCS(ServerFrontEndOuterClass.enterCSRequest.newBuilder().setClientId(client_id).setSearchPattern(searchPattern).build(), new EnterCriticalSectionObserver(new CriticalSectionCollector(latch)));
         }
 
         latch.await();
     }
 
     // Function to notify that the client has left the critical section
-    public void exitCriticalSection(Integer client_id) throws InterruptedException {
+    public void exitCriticalSection(Integer client_id, String searchPattern) throws InterruptedException {
         int[] voterSet = {client_id % 3, (client_id + 1) % 3};
         CountDownLatch latch = new CountDownLatch(voterSet.length);
 
         for (int server : voterSet) {
-            this.getStubs().get(server).exitCS(ServerFrontEndOuterClass.exitCSRequest.newBuilder().setClientId(client_id).build(), new ExitCriticalSectionObserver(new CriticalSectionCollector(latch)));
+            this.getStubs().get(server).exitCS(ServerFrontEndOuterClass.exitCSRequest.newBuilder().setClientId(client_id).setSearchPattern(searchPattern).build(), new ExitCriticalSectionObserver(new CriticalSectionCollector(latch)));
         }
 
         latch.await();

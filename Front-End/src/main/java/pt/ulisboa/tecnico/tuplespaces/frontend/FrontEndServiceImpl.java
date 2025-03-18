@@ -126,7 +126,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         debug("Client ID: " + clientId);
 
         try {
-            frontEndService.enterCriticalSection(clientId);
+            frontEndService.enterCriticalSection(clientId, request.getSearchPattern());
         } catch (InterruptedException e) {
             // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
             Thread.currentThread().interrupt();
@@ -168,7 +168,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         }
 
         try {
-            frontEndService.exitCriticalSection(clientId);
+            frontEndService.exitCriticalSection(clientId, request.getSearchPattern());
         } catch (InterruptedException e) {
             // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
             Thread.currentThread().interrupt();

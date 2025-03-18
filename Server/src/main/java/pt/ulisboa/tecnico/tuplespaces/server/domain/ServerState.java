@@ -4,32 +4,49 @@ import java.util.*;
 
 public class ServerState {
 
-  private List<String> tuples;
-  private Queue<Integer> queue;
-  private final Object tupleLock = new Object();
-  private final Object queueLock = new Object();
+  private final int numPartitions;
+  private final List<List<String>> tupleSpace;
+  private final List<List<Integer>> queue;
+  private final List<Object> queueLocks;
+  private final List<Object> tupleSpaceLocks;
 
-  public ServerState() {
-    this.tuples = new ArrayList<>();
-    this.queue = new LinkedList<>();
+  public ServerState(int numPartitions) {
+    this.numPartitions = numPartitions;
+    this.tupleSpace = new ArrayList<>(numPartitions);
+    this.queue = new ArrayList<>(numPartitions);
+    this.queueLocks = new ArrayList<>(numPartitions);
+    this.tupleSpaceLocks = new ArrayList<>(numPartitions);
+
+    for (int i = 0; i < numPartitions; i++) {
+      tupleSpace.add(new ArrayList<>());
+      queue.add(new ArrayList<>());
+      queueLocks.add(new Object());
+      tupleSpaceLocks.add(new Object());
+    }
+  }
+ 
+  private int getShardIndex(String item) {
+    return (item.hashCode() & Integer.MAX_VALUE) % numPartitions;
   }
 
   public void put(String tuple) {
-    synchronized (tupleLock) {
-      tuples.add(tuple);
-      tupleLock.notifyAll();
+    int index = getShardIndex(tuple);
+    synchronized (this.tupleSpaceLocks.get(index)) {
+      this.tupleSpace.get(index).add(tuple);
+      this.tupleSpaceLocks.get(index).notifyAll();
     }
   }
 
   private String getMatchingTuple(String pattern) throws InterruptedException {
-    synchronized (tupleLock) {
+    int index = getShardIndex(pattern);
+    synchronized (this.tupleSpaceLocks.get(index)) {
       while (true) {
-        for (String tuple : this.tuples) {
+        for (String tuple : this.tupleSpace.get(index)) {
           if (tuple.matches(pattern)) {
             return tuple;
           }
         }
-        tupleLock.wait();
+        this.tupleSpaceLocks.get(index).wait();
       }
     }
   }
@@ -39,35 +56,42 @@ public class ServerState {
   }
 
   public String take(String pattern) throws InterruptedException {
-    synchronized (tupleLock) {
+    int index = getShardIndex(pattern);
+    synchronized (this.tupleSpaceLocks.get(index)) {
       String matching_tuple = getMatchingTuple(pattern);
-      this.tuples.remove(matching_tuple);
+      this.tupleSpace.get(index).remove(matching_tuple);
       return matching_tuple;
     }
   }
 
   public List<String> getTupleSpacesState() {
-    synchronized (tupleLock) {
-      return this.tuples;
+    List<String> allTuples = new ArrayList<>();
+    for (int i = 0; i < this.numPartitions; i++) {
+      synchronized (this.tupleSpaceLocks.get(i)) {
+        allTuples.addAll(this.tupleSpace.get(i));
+      }
     }
+    return allTuples;
   }
 
-  public void enterCriticalSection(int clientId) throws InterruptedException {
-    synchronized (queueLock) {
-      queue.add(clientId);
+  public void enterCriticalSection(int clientId, String searchPattern) throws InterruptedException {
+    int index = getShardIndex(searchPattern);
+    synchronized (this.queueLocks.get(index)) {
+      queue.get(index).add(clientId);
       // System.out.println("************\nAdd to Queue: " + clientId + "\n" + this.queue + "\n*******************");
-      while (!queue.isEmpty() && queue.peek() != clientId) {
-        queueLock.wait();
+      while (!queue.get(index).isEmpty() && queue.get(index).get(0) != clientId) {
+        queueLocks.get(index).wait();
       }
     }
   }
 
-  public void exitCriticalSection(int clientId) {
-    synchronized (queueLock) {
-      if (!queue.isEmpty() && queue.peek() == clientId) {
-        queue.poll();
+  public void exitCriticalSection(int clientId, String searchPattern) {
+    int index = getShardIndex(searchPattern);
+    synchronized (this.queueLocks.get(index)) {
+      if (!queue.get(index).isEmpty() && queue.get(index).get(0) != clientId) {
+        queue.get(index).remove(0);
         // System.out.println("************\nRemove from Queue: " + clientId + "\n" + this.queue + "\n*******************");
-        queueLock.notifyAll();
+        queueLocks.get(index).notifyAll();
       }
     }
   }
