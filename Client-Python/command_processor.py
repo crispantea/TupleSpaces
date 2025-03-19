@@ -97,8 +97,6 @@ class CommandProcessor:
         # get the tuple
         tuple_data = split[1]
         try:
-            print(f"Client ID Type: {type(self.client_service.getClientId())}, Value: {self.client_service.getClientId()}")
-
             response = self.client_service.getStub().takeFrontEnd(ClientFrontEnd_pb2.TakeFrontEndRequest(clientId=self.client_service.getClientId(), searchPattern=tuple_data,)).result
 
             # messages
