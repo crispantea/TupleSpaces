@@ -62,7 +62,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             try {
                 latch.await();
             } catch (InterruptedException e) {
-                // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
                 Thread.currentThread().interrupt();
                 debug("(PUT request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
                 responseObserver.onError(e);
@@ -100,7 +99,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             try {
                 latch.await();
             } catch (InterruptedException e) {
-                // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
                 Thread.currentThread().interrupt();
                 debug("(READ request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
                 responseObserver.onError(e);
@@ -128,7 +126,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         try {
             frontEndService.enterCriticalSection(clientId, request.getSearchPattern());
         } catch (InterruptedException e) {
-            // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
             Thread.currentThread().interrupt();
             debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
             responseObserver.onError(e);
@@ -152,7 +149,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             try {
                 latch.await();
             } catch (InterruptedException e) {
-                // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
                 Thread.currentThread().interrupt();
                 debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
                 responseObserver.onError(e);
@@ -170,7 +166,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         try {
             frontEndService.exitCriticalSection(clientId, request.getSearchPattern());
         } catch (InterruptedException e) {
-            // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
             Thread.currentThread().interrupt();
             debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
             responseObserver.onError(e);
@@ -198,7 +193,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             try {
                 latch.await();
             } catch (InterruptedException e) {
-                // PERGUNTAR SE PRECISA DO Thread.currentThread().interrupt();
                 Thread.currentThread().interrupt();
                 debug("(getTupleSpacesState request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
                 responseObserver.onError(e);
