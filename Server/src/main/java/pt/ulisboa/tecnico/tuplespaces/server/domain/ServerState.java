@@ -48,15 +48,16 @@ public class ServerState {
         // Check if there's (or was) already the same tuple
         if (this.tupleSpace.containsKey(tuple)) {
             // Insert tuple in tupleSpace
-            synchronized (this.tupleSpaceLocks.get(tuple)) {  // TODO: Use synchronized ???
+            synchronized (this.tupleSpaceLocks.get(tuple)) {
                 this.tupleSpace.put(tuple, this.tupleSpace.get(tuple) + 1);
                 this.tupleSpaceLocks.get(tuple).notifyAll();
-                this.multipleKeysLock.notifyAll();
             }
         } else {
             // Create new entry (tuple)
             createNewEntry(tuple, 1);
+        }
 
+        synchronized (this.multipleKeysLock) {
             this.multipleKeysLock.notifyAll();
         }
     }
@@ -76,8 +77,15 @@ public class ServerState {
                 }
             }
 
-            if (acceptRegex) this.multipleKeysLock.wait(); // Wait for any insertion (may match the pattern...)
-            else this.tupleSpaceLocks.get(query).wait(); // Wait for specific insertion
+            if (acceptRegex) {  // Wait for any insertion (may match the pattern...)
+                synchronized (this.multipleKeysLock) {
+                    this.multipleKeysLock.wait();
+                }
+            } else {
+                synchronized (this.tupleSpaceLocks.get(query)) {
+                    this.tupleSpaceLocks.get(query).wait(); // Wait for specific insertion
+                }
+            }
         }
     }
 
@@ -91,6 +99,11 @@ public class ServerState {
         //     // Throws error
         //     return;
         // }
+
+        // If query is a specific tuple make sure it is created (to be able to wait for it)
+        if (!this.tupleSpace.containsKey(query)) {
+            createNewEntry(query, 0);
+        }
 
         synchronized (this.tupleSpaceLocks.get(query)) {
             String matching_tuple = getMatchingTuple(query, false);
@@ -112,6 +125,11 @@ public class ServerState {
     }
 
     public void enterCriticalSection(int clientId, String searchPattern) throws InterruptedException {
+        // If searchPattern is a specific tuple make sure it is created (to be able to use its queue)
+        if (!this.tupleSpace.containsKey(searchPattern)) {
+            createNewEntry(searchPattern, 0);
+        }
+
         synchronized (this.queueLocks.get(searchPattern)) {
             this.queue.get(searchPattern).add(clientId);
             // System.out.println("************\nAdd to Queue: " + clientId + "\n" + this.queue + "\n*******************");
