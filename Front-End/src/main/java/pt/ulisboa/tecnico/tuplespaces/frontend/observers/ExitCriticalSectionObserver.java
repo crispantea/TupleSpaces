@@ -20,7 +20,7 @@ public class ExitCriticalSectionObserver implements StreamObserver<ServerFrontEn
 
     @Override
     public void onError(Throwable t) {
-        System.err.println("Erro ao processar a requisição: " + t.getMessage());
+        System.err.println("Error processing the request: " + t.getMessage());
         t.printStackTrace();
     }
 

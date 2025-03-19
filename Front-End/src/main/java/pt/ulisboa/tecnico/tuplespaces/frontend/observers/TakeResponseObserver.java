@@ -26,7 +26,7 @@ public class TakeResponseObserver implements StreamObserver<ServerFrontEndOuterC
             return;
         }
         
-        System.err.println("Error while processing request: " + t.getMessage());
+        System.err.println("Error processing the request: " + t.getMessage());
         t.printStackTrace();
     }
 
