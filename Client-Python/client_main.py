@@ -16,7 +16,7 @@ class ClientMain:
 
         # Get the host and port of the server or front-end
         host_port = args[0]
-        client_id = args[1]
+        client_id = int(args[1])
 
         debug_mode = False
         if (len(args) == 3):

@@ -16,7 +16,6 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
     private final boolean debug_mode;
     private static final String BGN_TUPLE = "<";
     private static final String END_TUPLE = ">";
-    private static final Integer numPartitions = 5;
 
     public ServerServiceImpl (boolean debug_mode) {
         this.debug_mode = debug_mode;
@@ -32,8 +31,8 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         return  input.substring(0,1).equals(BGN_TUPLE) && input.endsWith(END_TUPLE) && !input.contains(" ");
     }
 
-    private void applyMetadataDelay(Integer delay) throws InterruptedException {
-        if(delay > 0) debug("Delay operation with " + delay + " seconds.");
+    private void applyMetadataDelay(String operation, Integer delay) throws InterruptedException {
+        if(delay > 0) debug(operation + " Delay operation with " + delay + " seconds.");
         Thread.sleep(delay * 1000);
     }
     
@@ -60,7 +59,6 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             try {
                 delay = Integer.parseInt(headerValue);
             } catch (NumberFormatException e) {
-                //Thread.currentThread().interrupt();
                 debug("(PUT request) Could not convert [delay] to Integer! NumberFormatException exception caught. Sent to FrontEnd.");
                 responseObserver.onError(CANCELLED.withDescription("Invalid Metadata Header! Delay must be a number.")
                     .asRuntimeException());
@@ -68,8 +66,9 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             }
 
             try {
-                applyMetadataDelay(delay);
+                applyMetadataDelay("(PUT request)",delay);
             } catch (InterruptedException e1) {
+                Thread.currentThread().interrupt();
                 debug("(PUT request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
                     responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "The operation was cancelled by the client. Please try again later.").asRuntimeException());
@@ -102,7 +101,6 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             try {
                 delay = Integer.parseInt(headerValue);
             } catch (NumberFormatException e) {
-                //Thread.currentThread().interrupt();
                 debug("(READ request) Could not convert [delay] to Integer! NumberFormatException exception caught. Sent to FrontEnd.");
                 responseObserver.onError(CANCELLED.withDescription("Invalid Metadata Header! Delay must be an number.")
                     .asRuntimeException());
@@ -110,8 +108,9 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             }
 
             try {
-                applyMetadataDelay(delay);
+                applyMetadataDelay("(READ request)", delay);
             } catch (InterruptedException e1) {
+                Thread.currentThread().interrupt();
                 debug("(READ request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
                     responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "The operation was cancelled by the client. Please try again later.").asRuntimeException());
@@ -125,6 +124,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             responseObserver.onCompleted();
 
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             debug("(READ request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
             responseObserver.onError(CANCELLED.withDescription("The operation was cancelled by the client. Please try again later.")
             .asRuntimeException());      
@@ -151,7 +151,6 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             try {
                 delay = Integer.parseInt(headerValue);
             } catch (NumberFormatException e) {
-                //Thread.currentThread().interrupt();
                 debug("(TAKE request) Could not convert [delay] to Integer! NumberFormatException exception caught. Sent to FrontEnd.");
                 responseObserver.onError(CANCELLED.withDescription("Invalid Metadata Header! Delay must be an number.")
                     .asRuntimeException());
@@ -159,8 +158,9 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             }
 
             try {
-                applyMetadataDelay(delay);
+                applyMetadataDelay("(TAKE request)",delay);
             } catch (InterruptedException e1) {
+                Thread.currentThread().interrupt();
                 debug("(TAKE request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
                     responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "The operation was cancelled by the client. Please try again later.").asRuntimeException());
@@ -174,6 +174,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             responseObserver.onCompleted();
 
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             debug("(TAKE request) Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
             responseObserver.onError(CANCELLED.withDescription("The operation was cancelled by the client. Please try again later.")
             .asRuntimeException());      
@@ -185,6 +186,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         try {
             state.enterCriticalSection(request.getClientId(), request.getSearchPattern());
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             debug("(EnterCriticalSection request) Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
             responseObserver.onError(CANCELLED.withDescription("The operation was cancelled by the client. Please try again later.")
             .asRuntimeException());  

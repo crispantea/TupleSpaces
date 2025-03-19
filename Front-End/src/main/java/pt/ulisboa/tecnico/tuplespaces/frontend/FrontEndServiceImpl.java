@@ -39,6 +39,12 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         }
     }
 
+    private String[] getDelays(String headerValue) {
+        if(headerValue != null)
+            return headerValue.split(",");
+        return new String[]{"0", "0", "0"};
+    }
+
 
     @Override
     public void putFrontEnd(ClientFrontEndOuterClass.PutFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.PutFrontEndResponse> responseObserver) {
@@ -48,8 +54,10 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             // Latch with size "frontEndService.getStubs().size()" to wait for all the responses
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
             PutResponseCollector responseCollector = new PutResponseCollector(latch);
-            String[] headerValueDelays = HeaderFrontEndInterceptor.getContextKey().get().split(",");
 
+            String[] headerValueDelays = getDelays(HeaderFrontEndInterceptor.getContextKey().get());
+
+    
             // Send the requests with the header interceptor with the delays
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
@@ -86,7 +94,8 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             // Latch with size "1" to wait for only one response
             CountDownLatch latch = new CountDownLatch(1);
             ReadResponseCollector responseCollector = new ReadResponseCollector(latch);
-            String[] headerValueDelays = HeaderFrontEndInterceptor.getContextKey().get().split(",");
+
+            String[] headerValueDelays = getDelays(HeaderFrontEndInterceptor.getContextKey().get());
 
             // Send the requests with the header interceptor with the delays
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
@@ -136,7 +145,8 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             // Latch with size "frontEndService.getStubs().size()" to wait for all the responses
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
             TakeResponseCollector responseCollector = new TakeResponseCollector(latch);
-            String[] headerValueDelays = HeaderFrontEndInterceptor.getContextKey().get().split(",");
+
+            String[] headerValueDelays = getDelays(HeaderFrontEndInterceptor.getContextKey().get());
 
             // Send the requests with the header interceptor with the delays
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
