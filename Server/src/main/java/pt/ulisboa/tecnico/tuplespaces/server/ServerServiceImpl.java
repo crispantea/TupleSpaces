@@ -182,8 +182,6 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
 
     @Override
     public void enterCS(ServerFrontEndOuterClass.enterCSRequest request, StreamObserver<ServerFrontEndOuterClass.enterCSResponse> responseObserver) {
-        debug("(EnterCriticalSection request)");
-
         try {
             state.enterCriticalSection(request.getClientId(), request.getSearchPattern());
         } catch (InterruptedException e) {
@@ -192,6 +190,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             .asRuntimeException());  
             return;
         }
+        debug("(EnterCriticalSection request)");
 
         responseObserver.onNext(ServerFrontEndOuterClass.enterCSResponse.newBuilder().build());
         responseObserver.onCompleted();
@@ -199,9 +198,10 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
 
     @Override
     public void exitCS(ServerFrontEndOuterClass.exitCSRequest request, StreamObserver<ServerFrontEndOuterClass.exitCSResponse> responseObserver) {
-        debug("(exitCriticalSection request)");
 
         state.exitCriticalSection(request.getClientId(), request.getSearchPattern());
+
+        debug("(exitCriticalSection request)");
 
         responseObserver.onNext(ServerFrontEndOuterClass.exitCSResponse.newBuilder().build());
         responseObserver.onCompleted();

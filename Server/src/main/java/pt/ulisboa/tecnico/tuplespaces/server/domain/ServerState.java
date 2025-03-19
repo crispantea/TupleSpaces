@@ -1,8 +1,6 @@
 package pt.ulisboa.tecnico.tuplespaces.server.domain;
 
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class ServerState {
     // Structure to store the tuples (actual data) and respective locks
@@ -132,8 +130,7 @@ public class ServerState {
 
         synchronized (this.queueLocks.get(searchPattern)) {
             this.queue.get(searchPattern).add(clientId);
-            // System.out.println("************\nAdd to Queue: " + clientId + "\n" + this.queue + "\n*******************");
-            
+
             // Wait for the client's time
             while (!this.queue.get(searchPattern).isEmpty() && this.queue.get(searchPattern).get(0) != clientId) {
                 this.queueLocks.get(searchPattern).wait();
@@ -145,7 +142,6 @@ public class ServerState {
         synchronized (this.queueLocks.get(searchPattern)) {
             if (!this.queue.get(searchPattern).isEmpty() && this.queue.get(searchPattern).get(0) == clientId) {
                 this.queue.get(searchPattern).remove(0);
-                // System.out.println("************\nRemove from Queue: " + clientId + "\n" + this.queue + "\n*******************");
                 this.queueLocks.get(searchPattern).notifyAll();
             }
         }
