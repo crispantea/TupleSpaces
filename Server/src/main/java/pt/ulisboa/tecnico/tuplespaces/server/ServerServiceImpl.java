@@ -39,7 +39,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
     
 
     /* Server State initialization */
-    private ServerState state = new ServerState(numPartitions);
+    private ServerState state = new ServerState();
 
     @Override
     public void putServer(ServerFrontEndOuterClass.PutServerRequest request, StreamObserver<ServerFrontEndOuterClass.PutServerResponse> responseObserver) {    
