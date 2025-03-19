@@ -43,7 +43,12 @@ mvn -version
 
 ### Installation
 
-1. We recommend using a virtual environment to install the Python dependencies and run the Python client:
+1. To install and compile all modules:
+    ```s
+    mvn install
+    ```
+
+2. We recommend using a virtual environment to install the Python dependencies and run the Python client:
    1. Create a virtual environment:
        ```s
        python3 -m venv .venv
@@ -61,11 +66,6 @@ mvn -version
     deactivate
     ```
 
-2. To install and compile all modules:
-    ```s
-    mvn install
-    ```
-
 3. To generate the `Contract` objects for Python:
     ```s
     cd Contract
@@ -78,7 +78,7 @@ You can run each component of this application by running simple commands (as sh
 
 #### Server
 ```s
-cd ${tuplespaces_root_directory}/SingleServer
+cd ${tuplespaces_root_directory}/Server
 mvn exec:java -Dexec.args="<port> [-debug]"
 ```
 
