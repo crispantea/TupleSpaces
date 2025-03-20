@@ -1,5 +1,6 @@
 from typing import List
 
+import time
 import sys
 import grpc
 import ClientFrontEnd_pb2_grpc, ClientFrontEnd_pb2
@@ -11,8 +12,9 @@ class CommandProcessor:
     PUT = "put"
     READ = "read"
     TAKE = "take"
-    EXIT = "exit"
     GET_TUPLE_SPACES_STATE = "getTupleSpacesState"
+    SLEEP = "sleep"
+    EXIT = "exit"
 
     def __init__(self, client_service, debug_mode):
         self.client_service = client_service
@@ -38,6 +40,8 @@ class CommandProcessor:
                     self.take(split)
                 elif command == self.GET_TUPLE_SPACES_STATE:
                     self.get_tuple_spaces_state(split)
+                elif command == self.SLEEP:
+                    time.sleep(int(split[1]))
                 elif command == self.EXIT:
                     exit_flag = True
                     self.client_service.shutdown()
