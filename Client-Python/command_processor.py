@@ -1,8 +1,9 @@
 from typing import List
 
+import time
 import sys
 import grpc
-import TupleSpaces_pb2_grpc, TupleSpaces_pb2
+import ClientFrontEnd_pb2_grpc, ClientFrontEnd_pb2
 
 class CommandProcessor:
     SPACE = " "
@@ -11,8 +12,9 @@ class CommandProcessor:
     PUT = "put"
     READ = "read"
     TAKE = "take"
-    EXIT = "exit"
     GET_TUPLE_SPACES_STATE = "getTupleSpacesState"
+    SLEEP = "sleep"
+    EXIT = "exit"
 
     def __init__(self, client_service, debug_mode):
         self.client_service = client_service
@@ -37,7 +39,9 @@ class CommandProcessor:
                 elif command == self.TAKE:
                     self.take(split)
                 elif command == self.GET_TUPLE_SPACES_STATE:
-                    self.get_tuple_spaces_state()
+                    self.get_tuple_spaces_state(split)
+                elif command == self.SLEEP:
+                    time.sleep(int(split[1]))
                 elif command == self.EXIT:
                     exit_flag = True
                     self.client_service.shutdown()
@@ -55,7 +59,7 @@ class CommandProcessor:
         # get the tuple
         tuple_data = split[1]
         try:
-            self.client_service.get_stub().put(TupleSpaces_pb2.PutRequest(newTuple=tuple_data))
+            self.client_service.getStub().putFrontEnd(ClientFrontEnd_pb2.PutFrontEndRequest(newTuple=tuple_data))
             
             # messages
             self.debug("PUT command sent.")
@@ -75,7 +79,7 @@ class CommandProcessor:
         # get the tuple
         tuple_data = split[1]
         try:
-            response = self.client_service.get_stub().read(TupleSpaces_pb2.ReadRequest(searchPattern=tuple_data)).result
+            response = self.client_service.getStub().readFrontEnd(ClientFrontEnd_pb2.ReadFrontEndRequest(searchPattern=tuple_data)).result
 
             # messages
             self.debug("READ command sent.")
@@ -97,7 +101,7 @@ class CommandProcessor:
         # get the tuple
         tuple_data = split[1]
         try:
-            response = self.client_service.get_stub().take(TupleSpaces_pb2.TakeRequest(searchPattern=tuple_data)).result
+            response = self.client_service.getStub().takeFrontEnd(ClientFrontEnd_pb2.TakeFrontEndRequest(clientId=self.client_service.getClientId(), searchPattern=tuple_data,)).result
 
             # messages
             self.debug("TAKE command sent.")
@@ -110,10 +114,14 @@ class CommandProcessor:
 
         print()
 
-    def get_tuple_spaces_state(self):
+    def get_tuple_spaces_state(self, split: List[str]):
+        
+        if len(split) != 1:
+            self.print_usage()
+            return
 
         try:
-            response = self.client_service.get_stub().getTupleSpacesState(TupleSpaces_pb2.getTupleSpacesStateRequest()).tuple
+            response = self.client_service.getStub().getFrontEnd(ClientFrontEnd_pb2.GetFrontEndRequest()).tuple
             
             # messages
             self.debug("getTupleSpacesState command sent.")

@@ -1,7 +1,7 @@
 # To run the program with the default arguments, simply execute:
 # ./run_python.sh
 # This will run the script with the default values:
-# - host_port = localhost:3001
+# - host_port = localhost:2001
 # - client_id = 1
 
 # If you want to use different arguments, you can specify them like this:
@@ -33,7 +33,7 @@ elif [ $# -eq 3 ]; then
 else
     # If no arguments are passed, use default values
     ARG1="localhost:2001"
-    ARG2="1"
+    ARG2="10"
     ARG3="" #"-debug"
 fi
 

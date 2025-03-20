@@ -59,13 +59,6 @@ public class FrontEndMain {
             }
         }
 
-        // TODO: Check the number of servers
-        // if (servers.size() < 3) {
-        //     System.err.println("Servers missing (less than 3)!");
-        //     System.err.println("Usage: mvn exec:java -Dexec.args=<remote_port> <host:port> [-debug]");
-        //     return;
-        // }
-
         FrontEndService frontEndService = new FrontEndService(servers);
         final BindableService impl = new FrontEndServiceImpl(frontEndService, debug_mode);
 

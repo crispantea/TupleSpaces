@@ -59,7 +59,7 @@ public class CommandProcessor {
                     break;
 
                 case GET_TUPLE_SPACES_STATE:
-                    this.getTupleSpacesState();
+                    this.getTupleSpacesState(split);
                     break;
 
                 case SLEEP:
@@ -87,13 +87,18 @@ public class CommandProcessor {
         }
         
         String tuple = split[1];
-        String delays = getDelays(split);
 
         PutFrontEndRequest request = PutFrontEndRequest.newBuilder().setNewTuple(tuple).build();
 
         // execute command
         try {
-            clientService.getBlockingStubWithHeaderInterceptor(delays).putFrontEnd(request);
+            if(split.length != 2) {
+                String delays = getDelays(split);
+                clientService.getBlockingStubWithHeaderInterceptor(delays).putFrontEnd(request);
+            }
+            else
+                clientService.getBlockingStub().putFrontEnd(request);
+                
             debug("PUT command sent.");
             System.out.println("OK");
         } catch (StatusRuntimeException e) {
@@ -111,13 +116,19 @@ public class CommandProcessor {
         }
         
         String tuple = split[1];
-        String delays = getDelays(split);
 
         ReadFrontEndRequest request = ReadFrontEndRequest.newBuilder().setSearchPattern(tuple).build();
 
         // execute command
         try {
-            String response = clientService.getBlockingStubWithHeaderInterceptor(delays).readFrontEnd(request).getResult();
+            String response;
+            if(split.length != 2) {
+                String delays = getDelays(split);
+                response = clientService.getBlockingStubWithHeaderInterceptor(delays).readFrontEnd(request).getResult();
+            }
+            else
+                response = clientService.getBlockingStub().readFrontEnd(request).getResult();
+
             debug("READ command sent.");
             debug("(READ RESPONSE) Received: " + response);
             System.out.println("OK");
@@ -138,7 +149,6 @@ public class CommandProcessor {
         }
         
         String tuple = split[1];
-        String delays = getDelays(split);
         
         TakeFrontEndRequest request = TakeFrontEndRequest.newBuilder()
                                                          .setClientId(clientService.getClientId())
@@ -147,7 +157,14 @@ public class CommandProcessor {
 
         // execute command
         try {
-            String response = clientService.getBlockingStubWithHeaderInterceptor(delays).takeFrontEnd(request).getResult();
+            String response; 
+            if(split.length != 2) {
+                String delays = getDelays(split);
+                response = clientService.getBlockingStubWithHeaderInterceptor(delays).takeFrontEnd(request).getResult();
+            }
+            else
+                response = clientService.getBlockingStub().takeFrontEnd(request).getResult();
+
             debug("TAKE command sent.");
             debug("(TAKE RESPONSE) Received: " + response);
             System.out.println("OK");
@@ -159,7 +176,12 @@ public class CommandProcessor {
         System.out.println();
     }
 
-    private void getTupleSpacesState(){
+    private void getTupleSpacesState(String[] split){
+
+        if(split.length != 1) {
+            this.printUsage();
+            return;
+        }
 
         GetFrontEndRequest request = GetFrontEndRequest.getDefaultInstance();
 
@@ -232,10 +254,7 @@ public class CommandProcessor {
         return true;
     }
 
-    private String getDelays(String[] input) {
-        if(input.length == 2) {
-          return "0,0,0";
-        }  
+    private String getDelays(String[] input) { 
         return input[2] + "," + input[3] + "," + input[4];
       }
 }

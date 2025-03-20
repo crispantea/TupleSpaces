@@ -92,11 +92,6 @@ public class ServerState {
     }
 
     public String take(String query) throws InterruptedException {
-        // Check if input is pattern (take does not accept patterns)
-        // if (isRegex(pattern)) {
-        //     // Throws error
-        //     return;
-        // }
 
         // If query is a specific tuple make sure it is created (to be able to wait for it)
         if (!this.tupleSpace.containsKey(query)) {
