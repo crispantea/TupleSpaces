@@ -22,6 +22,8 @@ import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.PutResponseCol
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.TakeResponseCollector;
 
 import java.util.concurrent.CountDownLatch;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBase {
     
@@ -132,8 +134,9 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         int clientId = request.getClientId();
         debug("Client ID: " + clientId);
 
+        List<String> excludedSpaces = new ArrayList<String>();
         try {
-            frontEndService.enterCriticalSection(clientId, request.getSearchPattern());
+            excludedSpaces = frontEndService.enterCriticalSection(clientId, request.getSearchPattern());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
@@ -153,7 +156,10 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
                     .takeServer(ServerFrontEndOuterClass.TakeServerRequest.newBuilder()
-                    .setSearchPattern(request.getSearchPattern()).build(), new TakeResponseObserver(responseCollector));
+                        .setSearchPattern(request.getSearchPattern())
+                        .addAllExcludedSpaces(excludedSpaces)
+                        .build(),
+                    new TakeResponseObserver(responseCollector));
             }
 
             try {

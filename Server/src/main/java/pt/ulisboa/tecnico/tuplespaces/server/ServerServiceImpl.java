@@ -169,7 +169,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         }
         
         try {
-            String res = state.take(request.getSearchPattern());
+            String res = state.take(request.getSearchPattern(), request.getExcludedSpacesList());
             responseObserver.onNext(ServerFrontEndOuterClass.TakeServerResponse.newBuilder().setResult(res).build());
             responseObserver.onCompleted();
 
@@ -183,8 +183,9 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
 
     @Override
     public void enterCS(ServerFrontEndOuterClass.enterCSRequest request, StreamObserver<ServerFrontEndOuterClass.enterCSResponse> responseObserver) {
+        List<String> excludedSpaces;
         try {
-            state.enterCriticalSection(request.getClientId(), request.getSearchPattern());
+            excludedSpaces = state.enterCriticalSection(request.getClientId(), request.getSearchPattern());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             debug("(EnterCriticalSection request) Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
@@ -194,7 +195,10 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         }
         debug("(EnterCriticalSection request)");
 
-        responseObserver.onNext(ServerFrontEndOuterClass.enterCSResponse.newBuilder().build());
+        // Create response to send
+        ServerFrontEndOuterClass.enterCSResponse.Builder response_builder = ServerFrontEndOuterClass.enterCSResponse.newBuilder();
+        response_builder.addAllExcludedSpaces(excludedSpaces);
+        responseObserver.onNext(response_builder.build());
         responseObserver.onCompleted();
     }
 

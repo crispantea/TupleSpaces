@@ -15,7 +15,7 @@ public class EnterCriticalSectionObserver implements StreamObserver<ServerFrontE
 
     @Override
     public void onNext(ServerFrontEndOuterClass.enterCSResponse value) {
-        responseCollector.answer();
+        responseCollector.addResponse(value);
     }
 
     @Override

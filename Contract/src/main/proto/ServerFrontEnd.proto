@@ -7,6 +7,7 @@ message enterCSRequest {
   string searchPattern = 2;
 }
 message enterCSResponse {
+  repeated string excludedSpaces = 1;
 }
 
 message exitCSRequest {
@@ -31,6 +32,7 @@ message ReadServerResponse {
 
 message TakeServerRequest {
   string searchPattern = 1;
+  repeated string excludedSpaces = 2;
 }
 message TakeServerResponse {
   string result = 1;
