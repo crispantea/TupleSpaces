@@ -1,7 +1,5 @@
 package pt.ulisboa.tecnico.tuplespaces.server.domain;
 
-import pt.ulisboa.tecnico.tuplespaces.server.domain.CriticalSectionObject;
-
 import java.util.*;
 
 public class ServerState {
@@ -107,16 +105,9 @@ public class ServerState {
     }
 
     public String take(String query, List<String> excludedSpaces) throws InterruptedException {
-        System.out.println("[TAKE OPERATION] EXCLUDED SPACES: " + excludedSpaces.toString());
-
         // Insert new active take
         ActiveTakeObject currentTake = new ActiveTakeObject(query, excludedSpaces);
         this.activeTakes.add(currentTake);
-
-        // If query is a specific tuple make sure it is created (to be able to wait for it)
-        // if (!this.tupleSpace.containsKey(query)) {
-        //     createNewEntry(query, 0);
-        // }
 
         String matching_tuple = getMatchingTuple(query, isRegex(query), currentTake);
         synchronized (this.tupleSpaceLocks.get(matching_tuple)) {
@@ -151,17 +142,13 @@ public class ServerState {
     }
 
 
-    // This function iterates through the queue and finds all the previous take requests that cover space in common.
+    // This function iterates through the queue and finds all the previous take requests.
     // Also, it creates a list of all the requests mentioned above.
     private List<String> createExcludedList(int clientId, String searchPattern) {
         List<String> excludedSpaces = new ArrayList<String>();
 
         for (CriticalSectionObject object : this.queue) {
-            // Check if there is covered space in common
-            if (searchPattern.matches(object.getSearchPattern()) ||
-                object.getSearchPattern().matches(searchPattern)) {
-                excludedSpaces.add(object.getSearchPattern());
-            }
+            excludedSpaces.add(object.getSearchPattern());
         }
 
         return excludedSpaces;
@@ -176,10 +163,6 @@ public class ServerState {
             this.queue.add(new CriticalSectionObject(clientId, searchPattern));
 
             return excludedSpaces;
-            // Wait for the client's time
-            // while (!this.queue.isEmpty() && hasPreviousMatch(clientId, searchPattern)) {
-            //     this.queueLock.wait();
-            // }
         }
     }
 
