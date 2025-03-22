@@ -131,6 +131,11 @@ public class ServerState {
             // Add this to the end of the queue
             this.queue.add(new CriticalSectionObject(clientId, searchPattern));
 
+            // Check if there's already a tuple that matches the current request
+            for (String tuple : tupleSpace.keySet()) {
+                if (tuple.matches(searchPattern)) return;
+            }
+
             // Wait for the client's time (only enters when there's a match)
             while (!this.queue.isEmpty()) {
                 if (lastPut.matches(searchPattern)) {   // Last put matches current take request
