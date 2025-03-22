@@ -15,16 +15,12 @@ public class ServerState {
     private final List<CriticalSectionObject> queue;
     private final Object queueLock;
 
-    // Stores last put
-    private String lastPut;
-
     public ServerState() {
         this.tupleSpace = new HashMap<>();
         this.tupleSpaceLocks = new HashMap<>();
         this.multipleKeysLock = new Object();
         this.queue = new ArrayList<CriticalSectionObject>();
         this.queueLock = new Object();
-        this.lastPut = new String();
     }
 
     private void createNewEntry(String tuple, int initial_value) {
@@ -57,7 +53,6 @@ public class ServerState {
             createNewEntry(tuple, 1);
         }
         
-        this.lastPut = tuple;
         synchronized (this.queueLock) {
             this.queueLock.notifyAll();
         }
@@ -131,23 +126,19 @@ public class ServerState {
             // Add this to the end of the queue
             this.queue.add(new CriticalSectionObject(clientId, searchPattern));
 
-            // Check if there's already a tuple that matches the current request
-            for (String tuple : tupleSpace.keySet()) {
-                if (tuple.matches(searchPattern) && tupleSpace.get(tuple) > 0) return;
-            }
-
-            // Wait for the client's time (only enters when there's a match)
             while (!this.queue.isEmpty()) {
-                if (lastPut.matches(searchPattern)) {   // Last put matches current take request
-                    // Checks if lastPut doesn't match any other previous active take request
-                    for (CriticalSectionObject object : this.queue) {
-                        if (lastPut.matches(object.getSearchPattern()) && object.getClientId() != clientId) {
-                            // Some previous active take matches -> current take keeps waiting for its time
-                            break;
-                        } else if (object.getClientId() == clientId) {
-                            // No previous active take matches -> current take enters the critical section
-                            this.lastPut = "";
-                            return;
+                // Check if there's any match
+                for (String storedTuple : tupleSpace.keySet()) {
+                    if (storedTuple.matches(searchPattern) && tupleSpace.get(storedTuple) > 0) {
+                        // Match found. Check if any other previous active take is matched.
+                        for (CriticalSectionObject object : this.queue) {
+                            if (storedTuple.matches(object.getSearchPattern()) && object.getClientId() != clientId) {
+                                // Some previous active take is matched -> current take keeps waiting for its time
+                                break;
+                            } else if (object.getClientId() == clientId) {
+                                // No previous active take is matched -> current take enters the critical section
+                                return;
+                            }
                         }
                     }
                 }
