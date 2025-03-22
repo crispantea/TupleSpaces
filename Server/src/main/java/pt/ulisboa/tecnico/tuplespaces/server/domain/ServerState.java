@@ -133,7 +133,7 @@ public class ServerState {
 
             // Check if there's already a tuple that matches the current request
             for (String tuple : tupleSpace.keySet()) {
-                if (tuple.matches(searchPattern)) return;
+                if (tuple.matches(searchPattern) && tupleSpace.get(tuple) > 0) return;
             }
 
             // Wait for the client's time (only enters when there's a match)
@@ -146,6 +146,7 @@ public class ServerState {
                             break;
                         } else if (object.getClientId() == clientId) {
                             // No previous active take matches -> current take enters the critical section
+                            this.lastPut = "";
                             return;
                         }
                     }
