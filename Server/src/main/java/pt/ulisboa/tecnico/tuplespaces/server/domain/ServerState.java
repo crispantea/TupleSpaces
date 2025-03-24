@@ -7,20 +7,25 @@ public class ServerState {
     private final Map<String, Integer> tupleSpace;
     private final Map<String, Object> tupleSpaceLocks;
 
-    // Lock to be able to wait for multiple keys (useful when reading using a pattern)
-    // The only purpose of this lock is to notify (cannot be used to access a critical section)
-    private final Object multipleKeysLock;
+    // String that contains the last tuple to avoid iterating trough the dictionary
+    // every time and its respective lock
+    private String lastTuple;
+    private final Object lastTupleLock;
 
-    // Structure to store the queues to access the critical section and respective locks
-    private final List<CriticalSectionObject> queue;
+    // Multiple locks to prevent concurrency acessing shared structures
+    private final Object multipleKeysLock;  // Lock to be able to wait for multiple keys (useful when reading using a pattern)
     private final Object queueLock;
+    private final Object createEntryLock; // Iterate trough the tupleSpace or to add a new Entry
+
 
     public ServerState() {
         this.tupleSpace = new HashMap<>();
         this.tupleSpaceLocks = new HashMap<>();
         this.multipleKeysLock = new Object();
-        this.queue = new ArrayList<CriticalSectionObject>();
         this.queueLock = new Object();
+        this.lastTupleLock = new Object();
+        this.createEntryLock = new Object();
+        this.lastTuple = new String();
     }
 
     private void createNewEntry(String tuple, int initial_value) {
@@ -39,18 +44,66 @@ public class ServerState {
         return false;
     }
 
+    private String getMatchingTuple(String query, boolean acceptRegex) throws InterruptedException {
+
+        // If query is a specific tuple make sure it is created (to be able to wait for it)
+        if (!acceptRegex) {
+            synchronized (this.createEntryLock) {
+                if (!this.tupleSpace.containsKey(query)) {
+                    createNewEntry(query, 0);
+                }
+            }
+        }
+
+        // Searches for the match
+        for (String key : this.tupleSpace.keySet()) {
+            synchronized (this.tupleSpaceLocks.get(key)) {
+                if (key.matches(query) && this.tupleSpace.get(key) > 0) {
+                    return key;
+                }
+            }
+        }
+
+        // If match not found in the dictionary, check if last tuple matches
+        while (true) {
+            synchronized (this.lastTupleLock) {
+                if (this.lastTuple.matches(query)) {
+                    String matchedTuple = this.lastTuple;
+                    this.lastTuple = "";
+                    return matchedTuple;
+                }
+            }
+            if (acceptRegex) { // If its regex needs to check every put
+                synchronized (this.multipleKeysLock) {
+                    this.multipleKeysLock.wait();
+                }
+            } else { // Else just check every put that matches (we can know based on the lock)
+                synchronized (this.tupleSpaceLocks.get(query)) {
+                    this.tupleSpaceLocks.get(query).wait();
+                }
+            }
+        }
+    }
 
     public void put(String tuple) {
+
         // Check if there's (or was) already the same tuple
-        if (this.tupleSpace.containsKey(tuple)) {
+        if (this.tupleSpace.containsKey(tuple)) {   // containsKey method is already lock safe
             // Insert tuple in tupleSpace
             synchronized (this.tupleSpaceLocks.get(tuple)) {
                 this.tupleSpace.put(tuple, this.tupleSpace.get(tuple) + 1);
                 this.tupleSpaceLocks.get(tuple).notifyAll();
             }
         } else {
-            // Create new entry (tuple)
-            createNewEntry(tuple, 1);
+            // Insert tuple in tupleSpace updating the structures accordingly
+            synchronized (this.createEntryLock) {
+                createNewEntry(tuple, 1);
+            }
+        }
+
+        // Update lastTuple and notify accordingly
+        synchronized (this.lastTupleLock) {
+            this.lastTuple = tuple;
         }
         
         synchronized (this.queueLock) {
@@ -62,33 +115,6 @@ public class ServerState {
         }
     }
 
-    private String getMatchingTuple(String query, boolean acceptRegex) throws InterruptedException {
-        // If query is a specific tuple make sure it is created (to be able to wait for it)
-        if (!acceptRegex && !this.tupleSpace.containsKey(query)) {
-            createNewEntry(query, 0);
-        }
-
-        while (true) {
-            for (String key : this.tupleSpace.keySet()) {
-                if ((acceptRegex && key.matches(query)) || (!acceptRegex && key.equals(query))) {
-                    synchronized (this.tupleSpaceLocks.get(key)) {
-                        if (this.tupleSpace.get(key) > 0) return key;   // Exists at least 1 tuple
-                    }
-                }
-            }
-
-            if (acceptRegex) {  // Wait for any insertion (may match the pattern...)
-                synchronized (this.multipleKeysLock) {
-                    this.multipleKeysLock.wait();
-                }
-            } else {
-                synchronized (this.tupleSpaceLocks.get(query)) {
-                    this.tupleSpaceLocks.get(query).wait(); // Wait for specific insertion
-                }
-            }
-        }
-    }
-
     public String read(String pattern) throws InterruptedException {
         return getMatchingTuple(pattern, isRegex(pattern));
     }
@@ -96,8 +122,10 @@ public class ServerState {
     public String take(String query) throws InterruptedException {
 
         // If query is a specific tuple make sure it is created (to be able to wait for it)
-        if (!this.tupleSpace.containsKey(query)) {
-            createNewEntry(query, 0);
+        synchronized (this.createEntryLock) {
+            if (!this.tupleSpace.containsKey(query)) {
+                createNewEntry(query, 0);
+            }
         }
 
         synchronized (this.tupleSpaceLocks.get(query)) {
@@ -109,11 +137,10 @@ public class ServerState {
 
     public List<String> getTupleSpacesState() {
         List<String> allTuples = new ArrayList<>();
+
         for (String key : this.tupleSpace.keySet()) {
-            synchronized (this.tupleSpaceLocks.get(key)) {
-                for (int i = 0; i < this.tupleSpace.get(key); i++) {
-                    allTuples.add(key);
-                }
+            for (int i = 0; i < this.tupleSpace.get(key); i++) {
+                allTuples.add(key);
             }
         }
         return allTuples;
@@ -121,51 +148,28 @@ public class ServerState {
 
 
 
-    public void enterCriticalSection(int clientId, String searchPattern) throws InterruptedException {
+    public void enterCriticalSection(String searchPattern) throws InterruptedException {
         synchronized (this.queueLock) {
-            // Add this to the end of the queue
-            this.queue.add(new CriticalSectionObject(clientId, searchPattern));
+            // Check if there is a match
 
-            while (!this.queue.isEmpty()) {
-                // Check if there's any match
-                for (String storedTuple : tupleSpace.keySet()) {
-                    if (storedTuple.matches(searchPattern) && tupleSpace.get(storedTuple) > 0) {
-                        // Match found. Check if any other previous active take is matched.
-                        for (CriticalSectionObject object : this.queue) {
-                            if (storedTuple.matches(object.getSearchPattern()) && object.getClientId() != clientId) {
-                                // Some previous active take is matched -> current take keeps waiting for its time
-                                break;
-                            } else if (object.getClientId() == clientId) {
-                                // No previous active take is matched -> current take enters the critical section
-                                return;
-                            }
-                        }
+            for (String key : this.tupleSpace.keySet()) {
+                synchronized (this.tupleSpaceLocks.get(key)) {
+                    if (key.matches(searchPattern) && this.tupleSpace.get(key) > 0) {
+                        return;
                     }
                 }
+            }
 
+            // If there is no match, wait for a match
+            while (true) {
+                synchronized (this.lastTupleLock) {
+                    if (this.lastTuple.matches(searchPattern)) {
+                        this.lastTuple = new String();
+                        break;
+                    }
+                }
                 this.queueLock.wait();
             }
-        }
-    }
-
-    public void exitCriticalSection(int clientId, String searchPattern) {
-        synchronized (this.queueLock) {
-            int this_index = 0;
-
-            // Find current take request index in queue
-            while (this_index < this.queue.size()) {
-                if (this.queue.get(this_index).getClientId() == clientId) break;
-
-                this_index++;
-            }
-
-            // if (this_index == this.queue.size()) {
-            //     System.out.println("Error! Client has left the queue unexpectedly");
-            // }
-
-            // Remove current take request from queue
-            this.queue.remove(this_index);
-            //this.queueLock.notifyAll();
         }
     }
 }

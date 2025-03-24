@@ -173,13 +173,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             return;
         }
 
-        try {
-            frontEndService.exitCriticalSection(clientId, request.getSearchPattern());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
-            responseObserver.onError(e);
-        }
         debug("(CRITICAL SECTION) Client left the critical section.");
     }
 
