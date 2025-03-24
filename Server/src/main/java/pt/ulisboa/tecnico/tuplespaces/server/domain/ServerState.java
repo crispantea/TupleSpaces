@@ -12,22 +12,20 @@ public class ServerState {
     private final Object multipleKeysLock;
 
     // Structure to store the queues to access the critical section and respective locks
-    private final Map<String, List<Integer>> queue;
-    private final Map<String, Object> queueLocks;
+    private final List<CriticalSectionObject> queue;
+    private final Object queueLock;
 
     public ServerState() {
         this.tupleSpace = new HashMap<>();
         this.tupleSpaceLocks = new HashMap<>();
         this.multipleKeysLock = new Object();
-        this.queue = new HashMap<>();
-        this.queueLocks = new HashMap<>();
+        this.queue = new ArrayList<CriticalSectionObject>();
+        this.queueLock = new Object();
     }
 
     private void createNewEntry(String tuple, int initial_value) {
         this.tupleSpace.put(tuple, initial_value);
         this.tupleSpaceLocks.put(tuple, new Object());
-        this.queue.put(tuple, new ArrayList<Integer>());
-        this.queueLocks.put(tuple, new Object());
     }
 
     // Function to check if input is a regex expression (contains metacharacters)
@@ -53,6 +51,10 @@ public class ServerState {
         } else {
             // Create new entry (tuple)
             createNewEntry(tuple, 1);
+        }
+        
+        synchronized (this.queueLock) {
+            this.queueLock.notifyAll();
         }
 
         synchronized (this.multipleKeysLock) {
@@ -99,7 +101,7 @@ public class ServerState {
         }
 
         synchronized (this.tupleSpaceLocks.get(query)) {
-            String matching_tuple = getMatchingTuple(query, false);
+            String matching_tuple = getMatchingTuple(query, isRegex(query));
             this.tupleSpace.put(matching_tuple, this.tupleSpace.get(matching_tuple) - 1);
             return matching_tuple;
         }
@@ -117,28 +119,53 @@ public class ServerState {
         return allTuples;
     }
 
+
+
     public void enterCriticalSection(int clientId, String searchPattern) throws InterruptedException {
-        // If searchPattern is a specific tuple make sure it is created (to be able to use its queue)
-        if (!this.tupleSpace.containsKey(searchPattern)) {
-            createNewEntry(searchPattern, 0);
-        }
+        synchronized (this.queueLock) {
+            // Add this to the end of the queue
+            this.queue.add(new CriticalSectionObject(clientId, searchPattern));
 
-        synchronized (this.queueLocks.get(searchPattern)) {
-            this.queue.get(searchPattern).add(clientId);
+            while (!this.queue.isEmpty()) {
+                // Check if there's any match
+                for (String storedTuple : tupleSpace.keySet()) {
+                    if (storedTuple.matches(searchPattern) && tupleSpace.get(storedTuple) > 0) {
+                        // Match found. Check if any other previous active take is matched.
+                        for (CriticalSectionObject object : this.queue) {
+                            if (storedTuple.matches(object.getSearchPattern()) && object.getClientId() != clientId) {
+                                // Some previous active take is matched -> current take keeps waiting for its time
+                                break;
+                            } else if (object.getClientId() == clientId) {
+                                // No previous active take is matched -> current take enters the critical section
+                                return;
+                            }
+                        }
+                    }
+                }
 
-            // Wait for the client's time
-            while (!this.queue.get(searchPattern).isEmpty() && this.queue.get(searchPattern).get(0) != clientId) {
-                this.queueLocks.get(searchPattern).wait();
+                this.queueLock.wait();
             }
         }
     }
 
     public void exitCriticalSection(int clientId, String searchPattern) {
-        synchronized (this.queueLocks.get(searchPattern)) {
-            if (!this.queue.get(searchPattern).isEmpty() && this.queue.get(searchPattern).get(0) == clientId) {
-                this.queue.get(searchPattern).remove(0);
-                this.queueLocks.get(searchPattern).notifyAll();
+        synchronized (this.queueLock) {
+            int this_index = 0;
+
+            // Find current take request index in queue
+            while (this_index < this.queue.size()) {
+                if (this.queue.get(this_index).getClientId() == clientId) break;
+
+                this_index++;
             }
+
+            // if (this_index == this.queue.size()) {
+            //     System.out.println("Error! Client has left the queue unexpectedly");
+            // }
+
+            // Remove current take request from queue
+            this.queue.remove(this_index);
+            //this.queueLock.notifyAll();
         }
     }
 }
