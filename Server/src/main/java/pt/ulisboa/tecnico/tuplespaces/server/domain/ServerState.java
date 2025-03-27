@@ -153,7 +153,6 @@ public class ServerState {
     }
 
     public void exitCriticalSection(int clientId) {
-        // TODO: Add logic to avoid problems with 2 take requets from the same client (in parallel)
 
         synchronized (this.queueLock) {
             int this_index = 0;
@@ -168,10 +167,6 @@ public class ServerState {
                 }
                 this_index++;
             }
-
-            // if (this_index == this.queue.size()) {
-            //     System.out.println("Error! Client has left the queue unexpectedly");
-            // }
         }
     }
 }
