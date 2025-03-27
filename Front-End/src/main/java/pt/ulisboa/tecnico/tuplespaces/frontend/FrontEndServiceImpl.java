@@ -50,6 +50,9 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     public void putFrontEnd(ClientFrontEndOuterClass.PutFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.PutFrontEndResponse> responseObserver) {
         debug("(PUT request) " + request.getNewTuple());
         
+        // Updates the client's sequence number to ensure it is correctly set when retrieved.
+        int clientSequenceNumber = frontEndService.updateClientSequenceNumber(request.getClientId());
+
         try {
             // Latch with size "frontEndService.getStubs().size()" to wait for all the responses
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
@@ -57,13 +60,14 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
 
             String[] headerValueDelays = getDelays(HeaderFrontEndInterceptor.getContextKey().get());
 
-    
             // Send the requests with the header interceptor with the delays
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
                     .putServer(ServerFrontEndOuterClass.PutServerRequest
                     .newBuilder()
+                    .setClientId(request.getClientId())
+                    .setClientSequenceNumber(clientSequenceNumber)
                     .setNewTuple(request.getNewTuple()).build(), new PutResponseObserver(responseCollector));
             }
 
@@ -90,6 +94,9 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     public void readFrontEnd(ClientFrontEndOuterClass.ReadFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.ReadFrontEndResponse> responseObserver) {
         debug("(READ request) " + request.getSearchPattern());
 
+        // Updates the client's sequence number to ensure it is correctly set when retrieved.
+        int clientSequenceNumber = frontEndService.updateClientSequenceNumber(request.getClientId());
+
         try {
             // Latch with size "1" to wait for only one response
             CountDownLatch latch = new CountDownLatch(1);
@@ -102,6 +109,8 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
                     .readServer(ServerFrontEndOuterClass.ReadServerRequest.newBuilder()
+                    .setClientId(request.getClientId())
+                    .setClientSequenceNumber(clientSequenceNumber)
                     .setSearchPattern(request.getSearchPattern()).build(), new ReadResponseObserver(responseCollector));
             }
 
@@ -128,12 +137,12 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     public void takeFrontEnd(ClientFrontEndOuterClass.TakeFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.TakeFrontEndResponse> responseObserver) {
         debug("(TAKE request) " + request.getSearchPattern());
 
-        int clientId = request.getClientId();
-        debug("Client ID: " + clientId);
+        // Updates the client's sequence number to ensure it is correctly set when retrieved.
+        int clientSequenceNumber = frontEndService.updateClientSequenceNumber(request.getClientId());
 
         String tupleToTake = new String();
         try {
-            tupleToTake = frontEndService.enterCriticalSection(clientId, request.getSearchPattern());
+            tupleToTake = frontEndService.enterCriticalSection(request.getClientId(), clientSequenceNumber, request.getSearchPattern());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
@@ -153,7 +162,8 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
                     .takeServer(ServerFrontEndOuterClass.TakeServerRequest.newBuilder()
-                    .setClientId(clientId)
+                    .setClientId(request.getClientId())
+                    .setClientSequenceNumber(clientSequenceNumber)
                     .setSearchPattern(tupleToTake).build(), new TakeResponseObserver(responseCollector));
             }
 
@@ -182,6 +192,9 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     public void getFrontEnd(ClientFrontEndOuterClass.GetFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.GetFrontEndResponse> responseObserver) {
         debug("(getTupleSpacesState request)");
 
+        // Updates the client's sequence number to ensure it is correctly set when retrieved.
+        int clientSequenceNumber = frontEndService.updateClientSequenceNumber(request.getClientId());
+
         try {
             // Latch with size "frontEndService.getStubs().size()" to wait for all the responses
             CountDownLatch latch = new CountDownLatch(frontEndService.getStubs().size());
@@ -191,6 +204,8 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 stub.getServer(ServerFrontEndOuterClass.GetServerRequest
                     .newBuilder()
+                    .setClientId(request.getClientId())
+                    .setClientSequenceNumber(clientSequenceNumber)
                     .build(), new GetResponseObserver(responseCollector));
             }
 

@@ -152,7 +152,7 @@ public class ServerState {
         return new ArrayList<>();
     }
 
-    public void exitCriticalSection(int clientId, String searchPattern) {
+    public void exitCriticalSection(int clientId) {
         // TODO: Add logic to avoid problems with 2 take requets from the same client (in parallel)
 
         synchronized (this.queueLock) {

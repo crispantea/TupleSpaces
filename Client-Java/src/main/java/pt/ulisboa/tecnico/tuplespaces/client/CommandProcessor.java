@@ -88,7 +88,9 @@ public class CommandProcessor {
         
         String tuple = split[1];
 
-        PutFrontEndRequest request = PutFrontEndRequest.newBuilder().setNewTuple(tuple).build();
+        PutFrontEndRequest request = PutFrontEndRequest.newBuilder()
+                                                       .setNewTuple(tuple)
+                                                       .setClientId(clientService.getClientId()).build();
 
         // execute command
         try {
@@ -117,7 +119,9 @@ public class CommandProcessor {
         
         String tuple = split[1];
 
-        ReadFrontEndRequest request = ReadFrontEndRequest.newBuilder().setSearchPattern(tuple).build();
+        ReadFrontEndRequest request = ReadFrontEndRequest.newBuilder()
+                                                         .setSearchPattern(tuple)
+                                                         .setClientId(clientService.getClientId()).build();
 
         // execute command
         try {
@@ -139,7 +143,6 @@ public class CommandProcessor {
         }
         System.out.println();
     }
-
 
     private void take(String[] split){
          // check if input is valid
@@ -183,7 +186,8 @@ public class CommandProcessor {
             return;
         }
 
-        GetFrontEndRequest request = GetFrontEndRequest.getDefaultInstance();
+        GetFrontEndRequest request = GetFrontEndRequest.newBuilder()
+                                                       .setClientId(clientService.getClientId()).build();
 
         // execute command
         try {
@@ -200,25 +204,25 @@ public class CommandProcessor {
     }
 
     private void sleep(String[] split) {
-      if (split.length != 2){
-        this.printUsage();
-        return;
-      }
-      Integer time;
+        if (split.length != 2){
+            this.printUsage();
+            return;
+        }
+        Integer time;
 
       // checks if input String can be parsed as an Integer
-      try {
-         time = Integer.parseInt(split[1]);
-      } catch (NumberFormatException e) {
-        this.printUsage();
-        return;
-      }
+        try {
+            time = Integer.parseInt(split[1]);
+        } catch (NumberFormatException e) {
+            this.printUsage();
+            return;
+        }
 
-      try {
-        Thread.sleep(time*1000);
-      } catch (InterruptedException e) {
-        throw new RuntimeException(e);
-      }
+        try {
+            Thread.sleep(time*1000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private void printUsage() {

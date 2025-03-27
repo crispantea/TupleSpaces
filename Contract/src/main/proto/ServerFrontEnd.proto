@@ -4,20 +4,25 @@ package pt.ulisboa.tecnico.tuplespaces.centralized.contract;
 
 message enterCSRequest {
   int32 clientId = 1;
-  string searchPattern = 2;
+  int32 clientSequenceNumber = 2;
+  string searchPattern = 3;
 }
 message enterCSResponse {
   repeated string availableTuples = 1;
 }
 
 message PutServerRequest {
-  string newTuple = 1;
+  int32 clientId = 1;
+  int32 clientSequenceNumber = 2;
+  string newTuple = 3;
 }
 message PutServerResponse {
 }
 
 message ReadServerRequest {
-  string searchPattern = 1;
+  int32 clientId = 1;
+  int32 clientSequenceNumber = 2;
+  string searchPattern = 3;
 }
 message ReadServerResponse {
   string result = 1;
@@ -25,13 +30,17 @@ message ReadServerResponse {
 
 message TakeServerRequest {
   int32 clientId = 1;
-  string searchPattern = 2;
+  int32 clientSequenceNumber = 2;
+  string searchPattern = 3;
 }
 message TakeServerResponse {
   string result = 1;
 }
 
-message GetServerRequest {}
+message GetServerRequest {
+  int32 clientId = 1;
+  int32 clientSequenceNumber = 2;
+}
 message GetServerResponse {
   repeated string tuple = 1;
 }
