@@ -179,6 +179,10 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             responseObserver.onError(CANCELLED.withDescription("The operation was cancelled by the client. Please try again later.")
             .asRuntimeException());      
         }
+
+        state.exitCriticalSection(request.getClientId(), request.getSearchPattern());
+
+        debug("(exitCriticalSection request)");
     }
 
     @Override
@@ -196,17 +200,6 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         debug("(EnterCriticalSection request)");
 
         responseObserver.onNext(ServerFrontEndOuterClass.enterCSResponse.newBuilder().addAllAvailableTuples(availableTuples).build());
-        responseObserver.onCompleted();
-    }
-
-    @Override
-    public void exitCS(ServerFrontEndOuterClass.exitCSRequest request, StreamObserver<ServerFrontEndOuterClass.exitCSResponse> responseObserver) {
-
-        state.exitCriticalSection(request.getClientId(), request.getSearchPattern());
-
-        debug("(exitCriticalSection request)");
-
-        responseObserver.onNext(ServerFrontEndOuterClass.exitCSResponse.newBuilder().build());
         responseObserver.onCompleted();
     }
 

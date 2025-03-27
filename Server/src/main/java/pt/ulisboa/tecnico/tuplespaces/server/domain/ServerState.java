@@ -39,7 +39,6 @@ public class ServerState {
         return false;
     }
 
-
     public void put(String tuple) {
         // Check if there's (or was) already the same tuple
         if (this.tupleSpace.containsKey(tuple)) {
@@ -119,8 +118,6 @@ public class ServerState {
         return allTuples;
     }
 
-
-
     public List<String> enterCriticalSection(int clientId, String searchPattern) throws InterruptedException {
         synchronized (this.queueLock) {
             // Add this to the end of the queue
@@ -163,18 +160,18 @@ public class ServerState {
 
             // Find current take request index in queue
             while (this_index < this.queue.size()) {
-                if (this.queue.get(this_index).getClientId() == clientId) break;
-
+                if (this.queue.get(this_index).getClientId() == clientId) {
+                    // Remove current take request from queue
+                    this.queue.remove(this_index);
+                    this.queueLock.notifyAll();
+                    break;
+                }
                 this_index++;
             }
 
             // if (this_index == this.queue.size()) {
             //     System.out.println("Error! Client has left the queue unexpectedly");
             // }
-
-            // Remove current take request from queue
-            this.queue.remove(this_index);
-            this.queueLock.notifyAll();
         }
     }
 }

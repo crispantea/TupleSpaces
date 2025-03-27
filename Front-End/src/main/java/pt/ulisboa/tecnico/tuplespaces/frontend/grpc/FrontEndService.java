@@ -8,7 +8,6 @@ import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterCl
 
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.EnterCriticalSectionObserver;
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.EnterCriticalSectionCollector;
-import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.ExitCriticalSectionCollector;
 
 import java.util.concurrent.CountDownLatch;
 import io.grpc.Metadata;
@@ -16,8 +15,6 @@ import io.grpc.stub.MetadataUtils;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import pt.ulisboa.tecnico.tuplespaces.frontend.observers.ExitCriticalSectionObserver;
 
 public class FrontEndService {
     private final List<ManagedChannel> channels = new ArrayList<>();
@@ -66,17 +63,5 @@ public class FrontEndService {
         // Choose one of the tuples to assure that the same tuple is taken from all the servers.
         // Choosing the first tuple of the first response received (doesn't matter...)
         return responseCollector.getCollectedResponses().get(0).get(0);
-    }
-
-    // Function to notify that the client has left the critical section
-    public void exitCriticalSection(Integer client_id, String searchPattern) throws InterruptedException {
-        int[] voterSet = {client_id % 3, (client_id + 1) % 3};
-        CountDownLatch latch = new CountDownLatch(voterSet.length);
-
-        for (int server : voterSet) {
-            this.getStubs().get(server).exitCS(ServerFrontEndOuterClass.exitCSRequest.newBuilder().setClientId(client_id).setSearchPattern(searchPattern).build(), new ExitCriticalSectionObserver(new ExitCriticalSectionCollector(latch)));
-        }
-
-        latch.await();
     }
 }

@@ -10,13 +10,6 @@ message enterCSResponse {
   repeated string availableTuples = 1;
 }
 
-message exitCSRequest {
-  int32 clientId = 1;
-  string searchPattern = 2;
-}
-message exitCSResponse {
-}
-
 message PutServerRequest {
   string newTuple = 1;
 }
@@ -31,7 +24,8 @@ message ReadServerResponse {
 }
 
 message TakeServerRequest {
-  string searchPattern = 1;
+  int32 clientId = 1;
+  string searchPattern = 2;
 }
 message TakeServerResponse {
   string result = 1;
@@ -45,7 +39,6 @@ message GetServerResponse {
 
 service ServerFrontEnd {
   rpc enterCS(enterCSRequest) returns (enterCSResponse);
-  rpc exitCS(exitCSRequest) returns (exitCSResponse);
   rpc putServer(PutServerRequest) returns (PutServerResponse);
   rpc readServer(ReadServerRequest) returns (ReadServerResponse);
   rpc takeServer(TakeServerRequest) returns (TakeServerResponse);

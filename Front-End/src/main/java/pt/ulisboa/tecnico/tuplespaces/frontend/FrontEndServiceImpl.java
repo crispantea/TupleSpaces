@@ -128,7 +128,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     public void takeFrontEnd(ClientFrontEndOuterClass.TakeFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.TakeFrontEndResponse> responseObserver) {
         debug("(TAKE request) " + request.getSearchPattern());
 
-        // Get client id
         int clientId = request.getClientId();
         debug("Client ID: " + clientId);
 
@@ -154,6 +153,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
                     .takeServer(ServerFrontEndOuterClass.TakeServerRequest.newBuilder()
+                    .setClientId(clientId)
                     .setSearchPattern(tupleToTake).build(), new TakeResponseObserver(responseCollector));
             }
 
@@ -174,13 +174,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             return;
         }
 
-        try {
-            frontEndService.exitCriticalSection(clientId, request.getSearchPattern());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
-            responseObserver.onError(e);
-        }
         debug("(CRITICAL SECTION) Client left the critical section.");
     }
 
