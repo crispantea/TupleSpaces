@@ -2,14 +2,14 @@ package pt.ulisboa.tecnico.tuplespaces.frontend.observers;
 
 import io.grpc.stub.StreamObserver;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterClass;
-import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.CriticalSectionCollector;
+import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.ExitCriticalSectionCollector;
 
 
 public class ExitCriticalSectionObserver implements StreamObserver<ServerFrontEndOuterClass.exitCSResponse> {
     
-    CriticalSectionCollector responseCollector;
+    ExitCriticalSectionCollector responseCollector;
 
-    public ExitCriticalSectionObserver(CriticalSectionCollector responseCollector) {
+    public ExitCriticalSectionObserver(ExitCriticalSectionCollector responseCollector) {
         this.responseCollector = responseCollector;
     }
 

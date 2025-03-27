@@ -7,7 +7,8 @@ import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndGrpc;
 import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterClass;
 
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.EnterCriticalSectionObserver;
-import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.CriticalSectionCollector;
+import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.EnterCriticalSectionCollector;
+import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.ExitCriticalSectionCollector;
 
 import java.util.concurrent.CountDownLatch;
 import io.grpc.Metadata;
@@ -50,16 +51,21 @@ public class FrontEndService {
         }
     }
 
-    // Function to send the request do enter the critical section
-    public void enterCriticalSection(Integer client_id, String searchPattern) throws InterruptedException {
+    // Function to send the request to enter the critical section. Returns the tuple to take.
+    public String enterCriticalSection(Integer client_id, String searchPattern) throws InterruptedException {
         int[] voterSet = {client_id % 3, (client_id + 1) % 3};
         CountDownLatch latch = new CountDownLatch(voterSet.length);
 
+        EnterCriticalSectionCollector responseCollector = new EnterCriticalSectionCollector(latch);
         for (int server : voterSet) {
-            this.getStubs().get(server).enterCS(ServerFrontEndOuterClass.enterCSRequest.newBuilder().setClientId(client_id).setSearchPattern(searchPattern).build(), new EnterCriticalSectionObserver(new CriticalSectionCollector(latch)));
+            this.getStubs().get(server).enterCS(ServerFrontEndOuterClass.enterCSRequest.newBuilder().setClientId(client_id).setSearchPattern(searchPattern).build(), new EnterCriticalSectionObserver(responseCollector));
         }
 
         latch.await();
+
+        // Choose one of the tuples to assure that the same tuple is taken from all the servers.
+        // Choosing the first tuple of the first response received (doesn't matter...)
+        return responseCollector.getCollectedResponses().get(0).get(0);
     }
 
     // Function to notify that the client has left the critical section
@@ -68,7 +74,7 @@ public class FrontEndService {
         CountDownLatch latch = new CountDownLatch(voterSet.length);
 
         for (int server : voterSet) {
-            this.getStubs().get(server).exitCS(ServerFrontEndOuterClass.exitCSRequest.newBuilder().setClientId(client_id).setSearchPattern(searchPattern).build(), new ExitCriticalSectionObserver(new CriticalSectionCollector(latch)));
+            this.getStubs().get(server).exitCS(ServerFrontEndOuterClass.exitCSRequest.newBuilder().setClientId(client_id).setSearchPattern(searchPattern).build(), new ExitCriticalSectionObserver(new ExitCriticalSectionCollector(latch)));
         }
 
         latch.await();

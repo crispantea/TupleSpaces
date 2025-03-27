@@ -121,13 +121,14 @@ public class ServerState {
 
 
 
-    public void enterCriticalSection(int clientId, String searchPattern) throws InterruptedException {
+    public List<String> enterCriticalSection(int clientId, String searchPattern) throws InterruptedException {
         synchronized (this.queueLock) {
             // Add this to the end of the queue
             this.queue.add(new CriticalSectionObject(clientId, searchPattern));
 
             while (!this.queue.isEmpty()) {
-                // Check if there's any match
+                // Check if there's any match and create a list with all the matches (available to take)
+                List<String> availableTuples = new ArrayList<>();
                 for (String storedTuple : tupleSpace.keySet()) {
                     if (storedTuple.matches(searchPattern) && tupleSpace.get(storedTuple) > 0) {
                         // Match found. Check if any other previous active take is matched.
@@ -137,18 +138,26 @@ public class ServerState {
                                 break;
                             } else if (object.getClientId() == clientId) {
                                 // No previous active take is matched -> current take enters the critical section
-                                return;
+                                availableTuples.add(storedTuple);
+                                break;
                             }
                         }
                     }
                 }
 
+                if (availableTuples.size() > 0) return availableTuples;
+
+                // If there is no available tuples, wait until exist at least one
                 this.queueLock.wait();
             }
         }
+
+        return new ArrayList<>();
     }
 
     public void exitCriticalSection(int clientId, String searchPattern) {
+        // TODO: Add logic to avoid problems with 2 take requets from the same client (in parallel)
+
         synchronized (this.queueLock) {
             int this_index = 0;
 
@@ -165,7 +174,7 @@ public class ServerState {
 
             // Remove current take request from queue
             this.queue.remove(this_index);
-            //this.queueLock.notifyAll();
+            this.queueLock.notifyAll();
         }
     }
 }

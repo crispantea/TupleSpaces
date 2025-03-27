@@ -132,8 +132,9 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
         int clientId = request.getClientId();
         debug("Client ID: " + clientId);
 
+        String tupleToTake = new String();
         try {
-            frontEndService.enterCriticalSection(clientId, request.getSearchPattern());
+            tupleToTake = frontEndService.enterCriticalSection(clientId, request.getSearchPattern());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
@@ -153,7 +154,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
                     .takeServer(ServerFrontEndOuterClass.TakeServerRequest.newBuilder()
-                    .setSearchPattern(request.getSearchPattern()).build(), new TakeResponseObserver(responseCollector));
+                    .setSearchPattern(tupleToTake).build(), new TakeResponseObserver(responseCollector));
             }
 
             try {

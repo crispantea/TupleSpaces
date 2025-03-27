@@ -183,8 +183,9 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
 
     @Override
     public void enterCS(ServerFrontEndOuterClass.enterCSRequest request, StreamObserver<ServerFrontEndOuterClass.enterCSResponse> responseObserver) {
+        List<String> availableTuples;
         try {
-            state.enterCriticalSection(request.getClientId(), request.getSearchPattern());
+            availableTuples = state.enterCriticalSection(request.getClientId(), request.getSearchPattern());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             debug("(EnterCriticalSection request) Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
@@ -194,7 +195,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         }
         debug("(EnterCriticalSection request)");
 
-        responseObserver.onNext(ServerFrontEndOuterClass.enterCSResponse.newBuilder().build());
+        responseObserver.onNext(ServerFrontEndOuterClass.enterCSResponse.newBuilder().addAllAvailableTuples(availableTuples).build());
         responseObserver.onCompleted();
     }
 
