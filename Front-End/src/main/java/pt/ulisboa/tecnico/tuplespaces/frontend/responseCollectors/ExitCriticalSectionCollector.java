@@ -2,15 +2,15 @@ package pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors;
 
 import java.util.concurrent.CountDownLatch;
 
-public class CriticalSectionCollector {
+public class ExitCriticalSectionCollector {
 
     CountDownLatch latch;
 
-    public CriticalSectionCollector(CountDownLatch latch) {
+    public ExitCriticalSectionCollector(CountDownLatch latch) {
         this.latch = latch;
     }
 
     synchronized public void answer() {
-        latch.countDown();
+        this.latch.countDown();
     }
 }
