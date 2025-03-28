@@ -47,14 +47,14 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         debug("(PUT request) " + request.getNewTuple());
 
         try {
-            this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber());
+            this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber(), false);
         } catch (Exception e) {
-            this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber());
+            this.serverService.exitFunction(request.getClientId());
             // TODO!
         }
 
         if(!inputIsValid(request.getNewTuple())) {
-            this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+            this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
             debug("(PUT request) Invalid Input! RuntimeException exception sent to FrontEnd.");
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "Invalid input! The correct usage is : put <element[,more_elements]> [delay_1 delay_2 delay_3]").asRuntimeException());
@@ -69,7 +69,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             try {
                 delay = Integer.parseInt(headerValue);
             } catch (NumberFormatException e) {
-                this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+                this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
                 debug("(PUT request) Could not convert [delay] to Integer! NumberFormatException exception caught. Sent to FrontEnd.");
                 responseObserver.onError(CANCELLED.withDescription("Invalid Metadata Header! Delay must be a number.")
                     .asRuntimeException());
@@ -79,7 +79,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             try {
                 applyMetadataDelay("(PUT request)",delay);
             } catch (InterruptedException e1) {
-                this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+                this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
                 Thread.currentThread().interrupt();
                 debug("(PUT request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
                     responseObserver.onError(INVALID_ARGUMENT.withDescription(
@@ -92,7 +92,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
 		responseObserver.onNext(ServerFrontEndOuterClass.PutServerResponse.newBuilder().build());
 		responseObserver.onCompleted();
 
-        this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber());
+        this.serverService.exitFunction(request.getClientId());
     }
 
 
@@ -101,14 +101,14 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         debug("(READ request) " + request.getSearchPattern());
 
         try {
-            this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber());
+            this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber(), true);
         } catch (Exception e) {
-            this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber());
+            this.serverService.exitFunction(request.getClientId());
             // TODO!
         }
 
         if(!inputIsValid(request.getSearchPattern())) {
-            this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+            this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
             debug("(READ request) Invalid Input! RuntimeException exception sent to FrontEnd.");
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "Invalid input! The correct usage is : read <element[,more_elements]> [delay_1 delay_2 delay_3]").asRuntimeException());
@@ -123,7 +123,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             try {
                 delay = Integer.parseInt(headerValue);
             } catch (NumberFormatException e) {
-                this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+                this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
                 debug("(READ request) Could not convert [delay] to Integer! NumberFormatException exception caught. Sent to FrontEnd.");
                 responseObserver.onError(CANCELLED.withDescription("Invalid Metadata Header! Delay must be an number.")
                     .asRuntimeException());
@@ -133,7 +133,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             try {
                 applyMetadataDelay("(READ request)", delay);
             } catch (InterruptedException e1) {
-                this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+                this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
                 Thread.currentThread().interrupt();
                 debug("(READ request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
                     responseObserver.onError(INVALID_ARGUMENT.withDescription(
@@ -154,7 +154,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             .asRuntimeException());    
         }
 
-        this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber());
+        this.serverService.exitFunction(request.getClientId());
     }
 
 
@@ -163,7 +163,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         debug("(TAKE request) " + request.getSearchPattern());
         
         if(!inputIsValid(request.getSearchPattern())) {
-            this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+            this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
             debug("(TAKE request) Invalid Input! RuntimeException exception sent to FrontEnd.");
             responseObserver.onError(INVALID_ARGUMENT.withDescription(
                 "Invalid input! The correct usage is : take <element[,more_elements]> [delay_1 delay_2 delay_3]").asRuntimeException());
@@ -178,7 +178,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             try {
                 delay = Integer.parseInt(headerValue);
             } catch (NumberFormatException e) {
-                this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+                this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
                 debug("(TAKE request) Could not convert [delay] to Integer! NumberFormatException exception caught. Sent to FrontEnd.");
                 responseObserver.onError(CANCELLED.withDescription("Invalid Metadata Header! Delay must be an number.")
                     .asRuntimeException());
@@ -188,7 +188,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             try {
                 applyMetadataDelay("(TAKE request)",delay);
             } catch (InterruptedException e1) {
-                this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+                this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
                 Thread.currentThread().interrupt();
                 debug("(TAKE request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
                     responseObserver.onError(INVALID_ARGUMENT.withDescription(
@@ -211,7 +211,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         state.exitCriticalSection(request.getClientId());
         debug("(exitCriticalSection request)");
 
-        this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber());
+        this.serverService.exitFunction(request.getClientId());
     }
 
     
@@ -219,9 +219,9 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
     public void enterCS(ServerFrontEndOuterClass.enterCSRequest request, StreamObserver<ServerFrontEndOuterClass.enterCSResponse> responseObserver) {
         
         try {
-            this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber());
+            this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber(), false);
         } catch (Exception e) {
-            this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber());
+            this.serverService.exitFunction(request.getClientId());
             // TODO!
         }
 
@@ -236,7 +236,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             // We dont exit Function because the command only ends after the take
             // and after de exit Critical Section function
         } catch (InterruptedException e) {
-            this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber()); // Ensure leaving on error
+            this.serverService.exitFunction(request.getClientId()); // Ensure leaving on error
             Thread.currentThread().interrupt();
             debug("(EnterCriticalSection request) Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
             responseObserver.onError(CANCELLED.withDescription("The operation was cancelled by the client. Please try again later.")
@@ -250,9 +250,9 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         debug("(getTupleSpacesState request)");
         
         try {
-            this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber());
+            this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber(), false);
         } catch (Exception e) {
-            this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber());
+            this.serverService.exitFunction(request.getClientId());
             // TODO!
         }
 
@@ -269,6 +269,6 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
 		responseObserver.onNext(response_builder.build());
 		responseObserver.onCompleted();
 
-        this.serverService.exitFunction(request.getClientId(), request.getClientSequenceNumber());
+        this.serverService.exitFunction(request.getClientId());
     }   
 }
