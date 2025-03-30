@@ -71,6 +71,11 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                     .setNewTuple(request.getNewTuple()).build(), new PutResponseObserver(responseCollector));
             }
 
+            // Here, we can guarantee to the client that each server will save the requested tuple.
+            // So, a response can be sent (without needing to wait for each server to respond).
+            responseObserver.onNext(ClientFrontEndOuterClass.PutFrontEndResponse.newBuilder().build());
+            responseObserver.onCompleted();
+
             try {
                 latch.await();
             } catch (InterruptedException e) {
@@ -79,9 +84,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                 responseObserver.onError(e);
                 return;
             }
-
-            responseObserver.onNext(ClientFrontEndOuterClass.PutFrontEndResponse.newBuilder().build());
-            responseObserver.onCompleted();
 
         } catch (StatusRuntimeException e) {
             debug("(PUT request) StatusRunTimeException exception caught. Sent to Client.");
@@ -167,6 +169,11 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                     .setSearchPattern(tupleToTake).build(), new TakeResponseObserver(responseCollector));
             }
 
+            // Here we can guarantee to the client that a certain tuple will be taken from all the servers.
+            // So we can respond without needing to wait for each server to respond.
+            responseObserver.onNext(ClientFrontEndOuterClass.TakeFrontEndResponse.newBuilder().setResult(tupleToTake).build());
+            responseObserver.onCompleted();
+
             try {
                 latch.await();
             } catch (InterruptedException e) {
@@ -174,9 +181,6 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                 debug("(TAKE request) InterruptedException exception caught. Thread was interrupted while waiting. Sent to Client.");
                 responseObserver.onError(e);
             }
-
-            responseObserver.onNext(ClientFrontEndOuterClass.TakeFrontEndResponse.newBuilder().setResult(responseCollector.getCollectedResponse().getResult()).build());
-            responseObserver.onCompleted();
 
         } catch (StatusRuntimeException e) {
             debug("(TAKE request) StatusRunTimeException exception caught. Sent to Client.");
