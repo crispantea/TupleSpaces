@@ -47,10 +47,21 @@
   - `exitCriticalSection` é a função que retira um pedido `take` da fila, notificando todos os pedidos `take` que estejam à espera.
 
 ### C2. Otimizações do Algoritmo Xu-Liskov
+Foram realizadas três grandes otimizações para melhorar o desempenho do algoritmo Xu-Liskov: a redução do número de mensagens trocadas, a execução ordenada dos comandos de um cliente com concorrência entre `reads`, e a diminuição do tempo de espera para o cliente nos comandos `take` e `put`.
+- Redução do número de mensagens trocadas: Removemos as mensagens de saída da secção crítica. Agora, em vez de enviar um pedido separado para sair da secção crítica, a saída ocorre automaticamente assim que um `take` termina a sua execução. Isso reduz a latência e melhora o desempenho geral do sistema.  
+- Execução ordenada dos comandos com concorrência entre `reads`: Cada comando de um cliente só pode iniciar após o anterior ter terminado. No entanto, `reads` consecutivos podem ser executados em paralelo, pois não violam a linearizabilidade. Isso melhora o desempenho sem comprometer a consistência.  
+- Diminuição do tempo de espera do cliente nos comandos `take` e `put`: Em vez de esperar que a execução termine, o servidor confirma imediatamente ao cliente que o comando foi recebido com sucesso, continuando a sua execução em segundo plano. Dessa forma, o cliente pode prosseguir sem aguardar a finalização completa do comando.  
 
-#### C2.i. Implementação das Otimizações
-- Explicação das otimizações implementadas.
-- Referência ao código onde foram aplicadas.
+A implementação destas otimizações está dividida nos seguintes ficheiros e funções principais:  
+- `/home/crispantea/SD/projeto/A52-Tuplespaces-2025/Front-End/src/main/java/pt/ulisboa/tecnico/tuplespaces/frontend/grpc/FrontEndService.java`:  
+  - `updateClientSequenceNumber` – Atualiza e retorna o número de sequência do comando, garantindo a correta ordenação dos pedidos.  
+- `/home/crispantea/SD/projeto/A52-Tuplespaces-2025/Server/src/main/java/pt/ulisboa/tecnico/tuplespaces/server/domain/ServerService.java`:  
+  - `waitForClientSequence` – Contém a lógica de bloqueio para comandos fora de ordem e gere a execução concorrente dos `reads`.  
+  - `exitFunction` – Notifica que um comando terminou, permitindo que o próximo na ordem possa ser executado.  
+- `/home/crispantea/SD/projeto/A52-Tuplespaces-2025/Server/src/main/java/pt/ulisboa/tecnico/tuplespaces/server/ServerServiceImpl.java`:  
+  - Implementa a lógica de saída automática da secção crítica após um `take`, eliminando mensagens desnecessárias.  
+- `/home/crispantea/SD/projeto/A52-Tuplespaces-2025/Front-End/src/main/java/pt/ulisboa/tecnico/tuplespaces/frontend/FrontEndServiceImpl.java`
+  - Modifica `take` e `put` para enviar a confirmação ao cliente antes da execução completa, reduzindo o tempo de espera percebido.
 
 #### C2.ii. Mitigação de Problemas
 - Explicação das possíveis falhas introduzidas pelas otimizações.
