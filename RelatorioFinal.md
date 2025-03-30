@@ -64,15 +64,15 @@ A implementação destas otimizações está dividida nos seguintes ficheiros e 
   - Modifica `take` e `put` para enviar a confirmação ao cliente antes da execução completa, reduzindo o tempo de espera percebido.
 
 #### C2.ii. Mitigação de Problemas
-- Explicação das possíveis falhas introduzidas pelas otimizações.
-- Medidas adotadas para mitigar esses problemas.
+- No Front-End, a modificação dos comandos `take` e `put` para melhorar o ponto de vista do cliente, pode trazer problemas de inconsistência se a ordem com que as operações forem executadas não for mantida. Para eliminar este problema, é implementado (para cada cliente) um contador com a ordem real dos comandos executados (explicado acima), impedindo que haja inconsistências.
+- Ao eliminar as mensagens trocadas para um pedido `take` sair da secção crítica, esta função é chamada após a operação de `take` ser realizada. Como haverá sempre um servidor que não faz parte do voter set (ou seja, não tem a responsabilidade de tirar o pedido da secção crítica), é feita uma verificação, em cada servidor.
 
 
 ## 4. Testes Incluídos
 
 Os testes estão localizados na pasta `testes-finais` e cobrem os seguintes aspectos:
 
-### **Teste1**
+### **Teste 1**
 
 **Objetivo:**
 Este teste demonstra o funcionamento da nossa implementação do take quando há competição entre pedidos que utilizam expressões regulares. O objetivo é verificar se os takes são ordenados corretamente e se apenas o primeiro na fila correspondente ao tuplo inserido é desbloqueado.
@@ -116,5 +116,16 @@ Este teste verifica a otimização que permite que leituras (`read`) consecutiva
 Esse teste confirma que múltiplos `reads` consecutivos do mesmo cliente podem ser concorrentes, melhorando o desempenho sem violar a linearizabilidade.  
 
 ## 5. Outras Notas e Comentários
+
+- A nossa solução garante um total paralelismo em operações `take` cujo espaço não se intersete. No entanto, ao tentar otimizar ao máximo o paralelismo em operações `take` que cubram espaço em comum, encontrámos uma limitação na implementação do algoritmo `Maekawa`.  
+O exemplo seguinte mostra esta limitação:  
+
+  - O espaço de tuplos partilhado contém, inicialmente, os tuplos `<a>` e `<a>`.
+  - O cliente `1` dá o comando: `take <a> 5 5 5`.
+  - De seguida, o cliente `2` dá o comando: `take <a>`.  
+
+  Acontece que o cliente `2` só recebe resposta quando o cliente `1` terminar a operação e sair da secção crítica, mesmo que o segundo tuplo `<a>` esteja "livre".  
+  Para resolver este problema, visto que só o Front-End pode decidir qual o tuplo a retirar (para o caso de operações `take` com expressões regulares), seria necessário que o Front-End enviasse, antes de entrar na secção crítica, uma mensagem a todos os servidores indicando qual o tuplo que iria tirar.  
+  No entanto, esta solução vai em contra o propósito do algoritmo `Maekawa`, pelo que não considerámos pertinente implementá-la.
 
 
