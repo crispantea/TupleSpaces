@@ -3,13 +3,15 @@ package pt.ulisboa.tecnico.tuplespaces.centralized.contract;
 
 
 message PutFrontEndRequest {
-  string newTuple = 1;
+  int32 clientId = 1;
+  string newTuple = 2;
 }
 message PutFrontEndResponse {
 }
 
 message ReadFrontEndRequest {
-  string searchPattern = 1;
+  int32 clientId = 1;
+  string searchPattern = 2;
 }
 message ReadFrontEndResponse {
   string result = 1;
@@ -23,7 +25,9 @@ message TakeFrontEndResponse {
   string result = 1;
 }
 
-message GetFrontEndRequest {}
+message GetFrontEndRequest {
+  int32 clientId = 1;
+}
 message GetFrontEndResponse {
   repeated string tuple = 1;
 }

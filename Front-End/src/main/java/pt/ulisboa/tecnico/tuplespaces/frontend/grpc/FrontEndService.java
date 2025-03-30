@@ -8,7 +8,6 @@ import pt.ulisboa.tecnico.tuplespaces.centralized.contract.ServerFrontEndOuterCl
 
 import pt.ulisboa.tecnico.tuplespaces.frontend.observers.EnterCriticalSectionObserver;
 import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.EnterCriticalSectionCollector;
-import pt.ulisboa.tecnico.tuplespaces.frontend.responseCollectors.ExitCriticalSectionCollector;
 
 import java.util.concurrent.CountDownLatch;
 import io.grpc.Metadata;
@@ -16,20 +15,27 @@ import io.grpc.stub.MetadataUtils;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import pt.ulisboa.tecnico.tuplespaces.frontend.observers.ExitCriticalSectionObserver;
+import java.util.HashMap;
+import java.util.Map;
 
 public class FrontEndService {
+    
     private final List<ManagedChannel> channels = new ArrayList<>();
     private final List<ServerFrontEndGrpc.ServerFrontEndStub> stubs = new ArrayList<>();
     private static final Metadata.Key<String> DELAY_HEADER_KEY =
         Metadata.Key.of("request_delay_key", Metadata.ASCII_STRING_MARSHALLER);
+
+    // Structures for tracking client sequence numbers and ensuring thread-safe access.
+    private final Map<Integer, Integer> clientsMap;
+    private final Map<Integer, Object> clientsMapLocks;
 
     public FrontEndService(List<String> servers) {
         for (String host_port : servers) {
             this.channels.add(ManagedChannelBuilder.forTarget(host_port).usePlaintext().build());
             this.stubs.add(ServerFrontEndGrpc.newStub(this.channels.get(this.channels.size()-1)));
         }
+        this.clientsMap = new HashMap<>();
+        this.clientsMapLocks = new HashMap<>();
     }
 
     // Getter method to retrieve the stubs for making gRPC requests
@@ -52,13 +58,16 @@ public class FrontEndService {
     }
 
     // Function to send the request to enter the critical section. Returns the tuple to take.
-    public String enterCriticalSection(Integer client_id, String searchPattern) throws InterruptedException {
+    public String enterCriticalSection(Integer client_id, Integer clientSequenceNumber, String searchPattern) throws InterruptedException {
         int[] voterSet = {client_id % 3, (client_id + 1) % 3};
         CountDownLatch latch = new CountDownLatch(voterSet.length);
 
         EnterCriticalSectionCollector responseCollector = new EnterCriticalSectionCollector(latch);
         for (int server : voterSet) {
-            this.getStubs().get(server).enterCS(ServerFrontEndOuterClass.enterCSRequest.newBuilder().setClientId(client_id).setSearchPattern(searchPattern).build(), new EnterCriticalSectionObserver(responseCollector));
+            this.getStubs().get(server).enterCS(ServerFrontEndOuterClass.enterCSRequest.newBuilder()
+                                                                                       .setClientId(client_id)
+                                                                                       .setClientSequenceNumber(clientSequenceNumber)
+                                                                                       .setSearchPattern(searchPattern).build(), new EnterCriticalSectionObserver(responseCollector));
         }
 
         latch.await();
@@ -68,15 +77,19 @@ public class FrontEndService {
         return responseCollector.getCollectedResponses().get(0).get(0);
     }
 
-    // Function to notify that the client has left the critical section
-    public void exitCriticalSection(Integer client_id, String searchPattern) throws InterruptedException {
-        int[] voterSet = {client_id % 3, (client_id + 1) % 3};
-        CountDownLatch latch = new CountDownLatch(voterSet.length);
-
-        for (int server : voterSet) {
-            this.getStubs().get(server).exitCS(ServerFrontEndOuterClass.exitCSRequest.newBuilder().setClientId(client_id).setSearchPattern(searchPattern).build(), new ExitCriticalSectionObserver(new ExitCriticalSectionCollector(latch)));
+    // Function that updates de sequence number of that client and also returns it
+    public int updateClientSequenceNumber(int clientId) {
+        synchronized (this.clientsMapLocks.computeIfAbsent(clientId, k -> new Object())) {
+            this.clientsMap.putIfAbsent(clientId, 0);
+            this.clientsMap.put(clientId, clientsMap.get(clientId) + 1);
+            return this.clientsMap.get(clientId);
         }
-
-        latch.await();
     }
+
+    // Can be usefull
+    // public int getClientSequenceNumber(int clientId) {
+    //     synchronized (this.clientsMapLocks.get(clientId)) {
+    //         return this.clientsMap.get(clientId);
+    //     }
+    // }
 }
