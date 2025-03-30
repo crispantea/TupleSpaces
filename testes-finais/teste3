@@ -1,0 +1,3 @@
+put <a>               # Cliente 2 - Insere um tuplo no espaço partilhado
+read <a> 10 10 10     # Cliente 1 - Inicia read com delay de 10s por servidor
+read(<a>)             # Cliente 1 - Executado imediatamente e concorrentemente com o primeiro read

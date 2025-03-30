@@ -72,11 +72,48 @@ A implementação destas otimizações está dividida nos seguintes ficheiros e 
 
 Os testes estão localizados na pasta `testes-finais` e cobrem os seguintes aspectos:
 
-| Teste | Objetivo | Comportamento Esperado |
-|-------|---------|----------------------|
-| Teste 1 | Descrição | Explicação do resultado esperado |
-| Teste 2 | Descrição | Explicação do resultado esperado |
+### **Teste1**
 
+**Objetivo:**
+Este teste demonstra o funcionamento da nossa implementação do take quando há competição entre pedidos que utilizam expressões regulares. O objetivo é verificar se os takes são ordenados corretamente e se apenas o primeiro na fila correspondente ao tuplo inserido é desbloqueado.
+
+**Comportamento Esperado:**  
+1. O primeiro `take <.*?>` de **Cliente 1** fica bloqueado, seguido pelo `take <a>` de **Cliente 2**, que também fica bloqueado.  
+2. Quando **Cliente 3** faz `put <a>`, o `take <.*?>` do **Cliente 1** é desbloqueado, pois estava primeiro na fila. O `take <a>` do **Cliente 2** continua bloqueado.  
+3. **Cliente 1** faz um novo `take <.*?>`, que fica bloqueado.  
+4. **Cliente 3** faz outro `put <a>`, desbloqueando agora o `take <a>` do **Cliente 2**, que estava primeiro na fila após a saída do `take <.*?>`. O `take <.*?>` do **Cliente 1** continua bloqueado.  
+5. Por fim, **Cliente 3** faz `put <b>`, desbloqueando o `take <.*?>` do **Cliente 1**.  
+
+Com isso, garantimos que a ordem de desbloqueio respeita a ordem de chegada dos pedidos e que `takes` com expressões regulares não interferem com `takes` mais específicos já na fila.
+
+
+### **Teste 2**  
+
+**Objetivo:**  
+Este teste demonstra o bloqueio de comandos que chegam fora de ordem.
+
+**Comportamento Esperado:**  
+1. **Cliente 2** faz um `put <a>`, adicionando um tuplo ao espaço partilhado.  
+2. **Cliente 1** executa um `take <a>` com um atraso de 10 segundos em cada servidor, mantendo a operação bloqueada por algum tempo.  
+3. **Cliente 1** tenta um `read <a>` imediatamente após o `take <a>`, mas o comando não é executado porque o `take <a>` ainda não foi finalizado.  
+4. Após os 10 segundos, o `take <a>` termina, removendo o tuplo.  
+5. O `read <a>` de **Cliente 1** pode então ser processado, mas fica bloqueado porque o tuplo já foi removido pelo `take <a>`.  
+
+Esse teste assegura que os comandos são processados pela ordem correta e que operações pendentes bloqueiam comandos subsequentes do mesmo cliente.  
+
+
+### **Teste 3**  
+
+**Objetivo:**  
+Este teste verifica a otimização que permite que leituras (`read`) consecutivas sejam executadas concorrentemente, sem bloqueio, desde que não haja uma operação diferente entre elas.  
+
+**Comportamento Esperado:**  
+1. **Cliente 2** faz um `put <a>`, inserindo um tuplo no espaço partilhado.  
+2. **Cliente 1** executa um `read <a>` com um atraso de 10 segundos em cada servidor, mantendo a operação ativa por um tempo prolongado.  
+3. **Cliente 1** executa um segundo `read <a>` imediatamente após o primeiro, que não fica bloqueado e pode ser executado concorrentemente com o primeiro `read`.  
+4. Ambos os `reads` retornam o mesmo tuplo `<a>`, pois leituras não alteram o estado do espaço partilhado.  
+
+Esse teste confirma que múltiplos `reads` consecutivos do mesmo cliente podem ser concorrentes, melhorando o desempenho sem violar a linearizabilidade.  
 
 ## 5. Outras Notas e Comentários
 
