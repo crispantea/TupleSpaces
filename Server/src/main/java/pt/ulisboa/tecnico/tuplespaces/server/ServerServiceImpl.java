@@ -216,8 +216,13 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
             responseObserver.onError(CANCELLED.withDescription("The operation was cancelled by the client. Please try again later.")
             .asRuntimeException());      
         }
-        state.exitCriticalSection(request.getClientId());
-        debug("(exitCriticalSection request)");
+
+        // Only exit critical section if this server is in voter set
+        boolean isVoter = request.getIsVoter();
+        if (isVoter) {
+            state.exitCriticalSection(request.getClientId());
+            debug("(ExitCriticalSection request)");
+        }
 
         this.serverService.exitFunction(request.getClientId());
     }

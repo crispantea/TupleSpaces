@@ -160,13 +160,16 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
             String[] headerValueDelays = getDelays(HeaderFrontEndInterceptor.getContextKey().get());
 
             // Send the requests with the header interceptor with the delays
+            int clientId = request.getClientId();
             for (int i = 0; i < frontEndService.getStubs().size(); i++) {
                 ServerFrontEndGrpc.ServerFrontEndStub stub = frontEndService.getStubs().get(i);
                 frontEndService.getStubWithHeaderInterceptor(headerValueDelays[i], stub)
                     .takeServer(ServerFrontEndOuterClass.TakeServerRequest.newBuilder()
                     .setClientId(request.getClientId())
                     .setClientSequenceNumber(clientSequenceNumber)
-                    .setSearchPattern(tupleToTake).build(), new TakeResponseObserver(responseCollector));
+                    .setSearchPattern(tupleToTake)
+                    .setIsVoter((i == clientId % 3 || i == (clientId + 1) % 3))
+                    .build(), new TakeResponseObserver(responseCollector));
             }
 
             // Here we can guarantee to the client that a certain tuple will be taken from all the servers.
