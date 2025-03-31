@@ -59,7 +59,9 @@ class CommandProcessor:
         # get the tuple
         tuple_data = split[1]
         try:
-            self.client_service.getStub().putFrontEnd(ClientFrontEnd_pb2.PutFrontEndRequest(newTuple=tuple_data))
+            self.client_service.getStub().putFrontEnd(ClientFrontEnd_pb2
+                                                      .PutFrontEndRequest(clientId = self.client_service.getClientId()
+                                                                          ,newTuple=tuple_data))
             
             # messages
             self.debug("PUT command sent.")
@@ -79,7 +81,9 @@ class CommandProcessor:
         # get the tuple
         tuple_data = split[1]
         try:
-            response = self.client_service.getStub().readFrontEnd(ClientFrontEnd_pb2.ReadFrontEndRequest(searchPattern=tuple_data)).result
+            response = self.client_service.getStub().readFrontEnd(ClientFrontEnd_pb2
+                                                                  .ReadFrontEndRequest(clientId = self.client_service.getClientId()
+                                                                                        ,searchPattern=tuple_data)).result
 
             # messages
             self.debug("READ command sent.")
@@ -101,7 +105,9 @@ class CommandProcessor:
         # get the tuple
         tuple_data = split[1]
         try:
-            response = self.client_service.getStub().takeFrontEnd(ClientFrontEnd_pb2.TakeFrontEndRequest(clientId=self.client_service.getClientId(), searchPattern=tuple_data,)).result
+            response = self.client_service.getStub().takeFrontEnd(ClientFrontEnd_pb2
+                                                                  .TakeFrontEndRequest(clientId=self.client_service.getClientId()
+                                                                                        ,searchPattern=tuple_data,)).result
 
             # messages
             self.debug("TAKE command sent.")
@@ -121,7 +127,8 @@ class CommandProcessor:
             return
 
         try:
-            response = self.client_service.getStub().getFrontEnd(ClientFrontEnd_pb2.GetFrontEndRequest()).tuple
+            response = self.client_service.getStub().getFrontEnd(ClientFrontEnd_pb2
+                                                                 .GetFrontEndRequest(clientId=self.client_service.getClientId())).tuple
             
             # messages
             self.debug("getTupleSpacesState command sent.")
