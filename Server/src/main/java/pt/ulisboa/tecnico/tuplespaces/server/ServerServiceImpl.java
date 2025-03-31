@@ -48,9 +48,13 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
 
         try {
             this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber(), false);
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
             this.serverService.exitFunction(request.getClientId());
-            // TODO!
+            Thread.currentThread().interrupt();
+            debug("(PUT request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
+                responseObserver.onError(INVALID_ARGUMENT.withDescription(
+            "The operation was cancelled by the client. Please try again later.").asRuntimeException());
+            return;
         }
 
         if(!inputIsValid(request.getNewTuple())) {
@@ -102,9 +106,13 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
 
         try {
             this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber(), true);
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
             this.serverService.exitFunction(request.getClientId());
-            // TODO!
+            Thread.currentThread().interrupt();
+            debug("(READ request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
+                responseObserver.onError(INVALID_ARGUMENT.withDescription(
+            "The operation was cancelled by the client. Please try again later.").asRuntimeException());
+            return;
         }
 
         if(!inputIsValid(request.getSearchPattern())) {
@@ -217,12 +225,16 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
     
     @Override
     public void enterCS(ServerFrontEndOuterClass.enterCSRequest request, StreamObserver<ServerFrontEndOuterClass.enterCSResponse> responseObserver) {
-        
+
         try {
             this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber(), false);
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
             this.serverService.exitFunction(request.getClientId());
-            // TODO!
+            Thread.currentThread().interrupt();
+            debug("(EnterCriticalSection request) Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
+                responseObserver.onError(INVALID_ARGUMENT.withDescription(
+            "The operation was cancelled by the client. Please try again later.").asRuntimeException());
+            return;
         }
 
         List<String> availableTuples;
@@ -251,9 +263,13 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         
         try {
             this.serverService.waitForClientSequence(request.getClientId(), request.getClientSequenceNumber(), false);
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
             this.serverService.exitFunction(request.getClientId());
-            // TODO!
+            Thread.currentThread().interrupt();
+            debug("(getTupleSpacesState request)  Operation was cancelled by the client! InterruptedException exception caught. Sent to FrontEnd.");
+                responseObserver.onError(INVALID_ARGUMENT.withDescription(
+            "The operation was cancelled by the client. Please try again later.").asRuntimeException());
+            return;
         }
 
         List<String> res = state.getTupleSpacesState();
