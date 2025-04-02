@@ -1,6 +1,0 @@
-take <.*?>   # Cliente 1 - Fica bloqueado
-take <a>     # Cliente 2 - Fica bloqueado
-put <a>      # Cliente 3 - Desbloqueia Cliente 1 (take <.*?>), Cliente 2 continua bloqueado
-take <.*?>   # Cliente 1 - Novo pedido, fica bloqueado
-put <a>      # Cliente 3 - Desbloqueia Cliente 2 (take <a>), Cliente 1 continua bloqueado
-put <b>      # Cliente 3 - Desbloqueia Cliente 1 (take <.*?>)

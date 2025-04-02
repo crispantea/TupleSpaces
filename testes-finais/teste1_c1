@@ -1,0 +1,2 @@
+take <.*?>   # Cliente 1 - Fica bloqueado
+take <.*?>   # Cliente 1 - Novo pedido, fica bloqueado

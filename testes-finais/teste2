@@ -1,3 +1,0 @@
-put <a>               # Cliente 2 - Insere um tuplo no espaço partilhado
-take <a> 10 10 10     # Cliente 1 - Inicia take com delay de 10s por servidor (total 30s)
-read <a>              # Cliente 1 - Bloqueado até o take terminar
