@@ -22,45 +22,53 @@
 ### B2. Take
 
 #### B2.i. Suporte a Operações Concorrentes
+
 - A nossa implementação permite que uma operação `take` seja executada se, e só se, houver um tuplo (guardado no espaço de tuplos partilhado) que corresponda ao tuplo pedido e tiver o `lock` relativo a esse tuplo.  
-  Para isto, implementámos o conceito de secção crítica (para cada tuplo existente no espaço de tuplos partilhado) e utilizámos um mapa que, para cada tuplo, associa a respetiva fila (contendo os IDs de todos os pedidos `take` ativos para esse tuplo). Para entrar na secção crítica, um pedido `take` tem de ser o primeiro da fila.  
-  Apesar da implementação descrita garantir que dois pedidos de `take` distintos não acedem ao mesmo tuplo em simultâneo, implementámos um `lock` por cada tuplo de forma a evitar que outras operações possam aceder ao tuplo ao mesmo tempo.
+Para isto, implementámos o conceito de secção crítica (para cada tuplo existente no espaço de tuplos partilhado) e utilizámos um mapa que, para cada tuplo, associa a respetiva fila (contendo os IDs de todos os pedidos `take` ativos para esse tuplo). Para entrar na secção crítica, um pedido `take` tem de ser o primeiro da fila. 
+Apesar da implementação descrita garantir que dois pedidos de `take` distintos não acedem ao mesmo tuplo em simultâneo, implementámos um `lock` por cada tuplo de forma a evitar que outras operações possam aceder ao tuplo ao mesmo tempo.
+
 - Esta lógica é implementada no ficheiro `Server/src/main/java/pt/ulisboa/tecnico/tuplespaces/server/domain/ServerState.java` (da tag `SD_Entrega2`) com recurso às seguintes estruturas e funções:
   - `tupleSpaceLocks` contém um `lock` para cada tuplo existente no espaço partilhado;
-  - `queue` é a estrutura que associa um tuplo à respetiva fila (para controlar todos os pedidos de `take` ativos para esse tuplo). `queueLocks` é um mapa que associa cada tuplo ao `lock` da respetiva fila, garantindo que esta não é acedida ao mesmo tempo por dois pedidos `take` distintos.
+  - `queue` é a estrutura que associa um tuplo à respetiva fila. `queueLocks` é um mapa que associa cada tuplo ao `lock` da respetiva fila.
   - `enterCriticalSection` é a função que implementa a lógica de entrada na secção crítica (com auxílio da fila mencionada).
-  - `take` é a função executada após um pedido `take` entrar na secção crítica. Esta remove o tuplo escolhido do espaço de tuplos partilhado.
+  - `take` é a função executada após um pedido `take` entrar na secção crítica. 
   - `exitCriticalSection` é a função que retira um pedido `take` da fila, notificando todos os pedidos `take` que estejam à espera para aceder ao mesmo tuplo.
 
 ### C1. Take com Expressões Regulares
 
 #### C1.i. Alteração do Funcionamento do Take
 - Com a possibilidade da existência de pedidos `take` com expressões regulares, a implementação descrita acima deixa de garantir um paralelismo (quando o espaço de tuplos coberto por dois pedidos se interseta).
-- Para garantir um paralelismo total, a nossa nova implementação permite que uma operação `take` seja executada se, e só se, houver um tuplo (guardado no espaço de tuplos partilhado) que corresponda à sua expressão e não corresponda à expressão de nenhum outro `take` (pedido antes deste).  
-  Para isto, utilizamos uma fila (contendo todos os pedidos de `take` ativos). Para entrar na secção crítica, um pedido `take` certifica-se, através da fila, que verfica as condições descritas acima.  
-  Apesar da implementação descrita garantir que dois pedidos de `take` distintos não acedem ao mesmo tuplo em simultâneo, implementámos um `lock` por cada tuplo de forma a evitar que outras operações possam aceder ao tuplo ao mesmo tempo.
+
+- Para garantir um paralelismo total, a nossa nova implementação permite que uma operação `take` seja executada se, e só se, houver um tuplo (guardado no espaço de tuplos partilhado) que corresponda à sua expressão e não corresponda à expressão de nenhum outro `take` em espera.  
+Para isto, utilizamos uma fila (contendo todos os pedidos de `take` ativos). Para entrar na secção crítica, um pedido `take` certifica-se, através da fila, que verifica as condições descritas acima.  
+Apesar da implementação descrita garantir que dois pedidos de `take` distintos não acedem ao mesmo tuplo em simultâneo, implementámos um `lock` por cada tuplo de forma a evitar que outras operações possam aceder ao tuplo ao mesmo tempo.
 - Esta lógica é implementada no ficheiro `Server/src/main/java/pt/ulisboa/tecnico/tuplespaces/server/domain/ServerState.java` (da tag `SD_Entrega3`) com recurso às seguintes estruturas e funções:
   - `tupleSpaceLocks` contém um `lock` para cada tuplo existente no espaço partilhado;
   - `queue` é a fila para controlar todos os pedidos de `take` ativos e `queueLock` é um `lock` geral para garantir que esta fila não é acedida ao mesmo tempo por dois pedidos `take`.
-  - `enterCriticalSection` é a função que implementa a lógica de entrada na secção crítica (com auxílio da fila mencionada).
-  - `take` é a função executada após um pedido `take` entrar na secção crítica. Esta remove o tuplo escolhido do espaço de tuplos partilhado.
-  - `exitCriticalSection` é a função que retira um pedido `take` da fila, notificando todos os pedidos `take` que estejam à espera.
+  - `enterCriticalSection`, `take` e `exitCriticalSection` são funções que operam de forma semelhante às descritas acima.
 
 ### C2. Otimizações do Algoritmo Xu-Liskov
-Foram realizadas três grandes otimizações para melhorar o desempenho do algoritmo Xu-Liskov: a redução do número de mensagens trocadas, a execução ordenada dos comandos de um cliente com concorrência entre `reads`, e a diminuição do tempo de espera para o cliente nos comandos `take` e `put`.
-- Redução do número de mensagens trocadas: Removemos as mensagens de saída da secção crítica. Agora, em vez de enviar um pedido separado para sair da secção crítica, a saída ocorre automaticamente assim que um `take` termina a sua execução. Isso reduz a latência e melhora o desempenho geral do sistema.  
-- Execução ordenada dos comandos com concorrência entre `reads`: Cada comando de um cliente só pode iniciar após o anterior ter terminado. No entanto, `reads` consecutivos podem ser executados em paralelo, pois não violam a linearizabilidade. Isso melhora o desempenho sem comprometer a consistência.  
-- Diminuição do tempo de espera do cliente nos comandos `take` e `put`: Em vez de esperar que a execução termine, o servidor confirma imediatamente ao cliente que o comando foi recebido com sucesso, continuando a sua execução em segundo plano. Dessa forma, o cliente pode prosseguir sem aguardar a finalização completa do comando.  
+
+#### C2.i. Otimizações
+Foram realizadas três grandes otimizações para melhorar o desempenho do algoritmo Xu-Liskov: 
+- **Redução do número de mensagens trocadas:** removemos as mensagens de saída da secção crítica. Agora, em vez de enviar um pedido separado para sair da secção crítica, a saída ocorre automaticamente assim que um `take` termina a sua execução. Isso reduz a latência e melhora o desempenho geral do sistema.  
+
+- **Execução ordenada dos comandos com concorrência entre `reads`:** cada comando de um cliente só pode iniciar após o anterior ter terminado. No entanto, `reads` consecutivos podem ser executados em paralelo, pois não violam a linearizabilidade. Isso melhora o desempenho sem comprometer a consistência.  
+
+- **Diminuição do tempo de espera do cliente nos comandos `take` e `put`:** em vez de esperar que a execução termine, o servidor confirma imediatamente ao cliente que o comando foi recebido com sucesso, continuando a sua execução em segundo plano. Dessa forma, o cliente pode prosseguir sem aguardar a finalização completa do comando.  
 
 A implementação destas otimizações está dividida nos seguintes ficheiros e funções principais:  
-- `/home/crispantea/SD/projeto/A52-Tuplespaces-2025/Front-End/src/main/java/pt/ulisboa/tecnico/tuplespaces/frontend/grpc/FrontEndService.java`:  
+- `Front-End/src/main/java/pt/ulisboa/tecnico/tuplespaces/frontend/grpc/FrontEndService.java`:  
   - `updateClientSequenceNumber` – Atualiza e retorna o número de sequência do comando, garantindo a correta ordenação dos pedidos.  
-- `/home/crispantea/SD/projeto/A52-Tuplespaces-2025/Server/src/main/java/pt/ulisboa/tecnico/tuplespaces/server/domain/ServerService.java`:  
+
+- `Server/src/main/java/pt/ulisboa/tecnico/tuplespaces/server/domain/ServerService.java`:  
   - `waitForClientSequence` – Contém a lógica de bloqueio para comandos fora de ordem e gere a execução concorrente dos `reads`.  
   - `exitFunction` – Notifica que um comando terminou, permitindo que o próximo na ordem possa ser executado.  
-- `/home/crispantea/SD/projeto/A52-Tuplespaces-2025/Server/src/main/java/pt/ulisboa/tecnico/tuplespaces/server/ServerServiceImpl.java`:  
+
+- `Server/src/main/java/pt/ulisboa/tecnico/tuplespaces/server/ServerServiceImpl.java`:  
   - Implementa a lógica de saída automática da secção crítica após um `take`, eliminando mensagens desnecessárias.  
-- `/home/crispantea/SD/projeto/A52-Tuplespaces-2025/Front-End/src/main/java/pt/ulisboa/tecnico/tuplespaces/frontend/FrontEndServiceImpl.java`
+
+- `Front-End/src/main/java/pt/ulisboa/tecnico/tuplespaces/frontend/FrontEndServiceImpl.java`
   - Modifica `take` e `put` para enviar a confirmação ao cliente antes da execução completa, reduzindo o tempo de espera percebido.
 
 #### C2.ii. Mitigação de Problemas
@@ -121,11 +129,9 @@ Esse teste confirma que múltiplos `reads` consecutivos do mesmo cliente podem s
 O exemplo seguinte mostra esta limitação:  
 
   - O espaço de tuplos partilhado contém, inicialmente, os tuplos `<a>` e `<a>`.
-  - O cliente `1` dá o comando: `take <a> 5 5 5`.
-  - De seguida, o cliente `2` dá o comando: `take <a>`.  
+  - O **Cliente 1** dá o comando: `take <a> 5 5 5`.
+  - De seguida, o **Cliente 2** dá o comando: `take <a>`.  
 
-  Acontece que o cliente `2` só recebe resposta quando o cliente `1` terminar a operação e sair da secção crítica, mesmo que o segundo tuplo `<a>` esteja "livre".  
+  Acontece que o **Cliente 2** só recebe resposta quando o **Cliente 1** terminar a operação e sair da secção crítica, mesmo que o segundo tuplo `<a>` esteja "livre".  
   Para resolver este problema, visto que só o Front-End pode decidir qual o tuplo a retirar (para o caso de operações `take` com expressões regulares), seria necessário que o Front-End enviasse, antes de entrar na secção crítica, uma mensagem a todos os servidores indicando qual o tuplo que iria tirar.  
   No entanto, esta solução vai em contra o propósito do algoritmo `Maekawa`, pelo que não considerámos pertinente implementá-la.
-
-
