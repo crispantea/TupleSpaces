@@ -88,6 +88,17 @@ public class ServerState {
                 // Create new entry (tuple)
                 createNewEntry(tuple, 1);
             }
+
+            // Create new tuple: "<${tuple}_extra>"
+            String new_tuple = tuple;
+            new_tuple.substring(0, new_tuple.length() - 2);
+            new_tuple = new_tuple + "_extra>";
+            if (this.tupleSpace.containsKey(new_tuple)) {
+                this.tupleSpace.put(new_tuple, this.tupleSpace.get(new_tuple) + 1);
+                this.tupleSpaceLocks.get(new_tuple).notifyAll();
+            } else {
+                createNewEntry(new_tuple, 1);
+            }
             
             synchronized (this.queueLock) {
                 this.queueLock.notifyAll();
