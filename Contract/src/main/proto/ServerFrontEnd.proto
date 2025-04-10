@@ -15,6 +15,7 @@ message PutServerRequest {
   int32 clientId = 1;
   int32 clientSequenceNumber = 2;
   string newTuple = 3;
+  string newTupleWithExtra = 4;
 }
 message PutServerResponse {
 }

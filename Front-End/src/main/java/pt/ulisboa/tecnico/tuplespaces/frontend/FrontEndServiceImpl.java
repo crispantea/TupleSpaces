@@ -50,6 +50,7 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
     public void putFrontEnd(ClientFrontEndOuterClass.PutFrontEndRequest request, StreamObserver<ClientFrontEndOuterClass.PutFrontEndResponse> responseObserver) {
         debug("(PUT request) " + request.getNewTuple());
         
+        
         // Updates the client's sequence number to ensure it is correctly set when retrieved.
         int clientSequenceNumber = frontEndService.updateClientSequenceNumber(request.getClientId());
 
@@ -68,7 +69,9 @@ public class FrontEndServiceImpl extends ClientFrontEndGrpc.ClientFrontEndImplBa
                     .newBuilder()
                     .setClientId(request.getClientId())
                     .setClientSequenceNumber(clientSequenceNumber)
-                    .setNewTuple(request.getNewTuple()).build(), new PutResponseObserver(responseCollector));
+                    .setNewTuple(request.getNewTuple())
+                    .setNewTupleWithExtra(request.getNewTuple() + "-extra")
+                    .build(), new PutResponseObserver(responseCollector));
             }
 
             // Here, we can guarantee to the client that each server will save the requested tuple.
