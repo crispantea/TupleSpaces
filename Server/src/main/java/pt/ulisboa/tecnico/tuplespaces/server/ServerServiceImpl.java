@@ -93,6 +93,7 @@ public class ServerServiceImpl extends ServerFrontEndGrpc.ServerFrontEndImplBase
         }
         
         state.put(request.getNewTuple());
+        state.put(request.getNewTuple().substring(0, request.getNewTuple().length() - 1) + "_extra>");
 		responseObserver.onNext(ServerFrontEndOuterClass.PutServerResponse.newBuilder().build());
 		responseObserver.onCompleted();
 
